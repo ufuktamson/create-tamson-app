@@ -8,6 +8,8 @@ export interface StarterDefinition {
   readonly id: string;
   /** Repository name; also the `starter` value in its starter.modules.json. */
   readonly repository: string;
+  /** Menu label, in plain words. */
+  readonly title: string;
   readonly summary: string;
 }
 
@@ -15,17 +17,22 @@ export const STARTERS: readonly StarterDefinition[] = [
   {
     id: 'react-native',
     repository: 'react-native-starter',
-    summary: 'Mobile app: Expo and React Native for iOS and Android',
+    title: 'Mobile app (React Native)',
+    summary: 'An iOS and Android app built with Expo and React Native.',
   },
   {
     id: 'nextjs',
     repository: 'nextjs-starter',
-    summary: 'Web app: Next.js App Router, self-hosted',
+    title: 'Web app (Next.js)',
+    summary:
+      'A website or web app with the Next.js App Router, ready to self-host.',
   },
   {
     id: 'nestjs',
     repository: 'nestjs-starter',
-    summary: 'API: NestJS on PostgreSQL and Prisma',
+    title: 'API (NestJS)',
+    summary:
+      'A REST API on PostgreSQL that the web and mobile apps can sign in to.',
   },
 ];
 

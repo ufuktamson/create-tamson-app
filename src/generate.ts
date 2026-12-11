@@ -103,7 +103,8 @@ export async function generate(
         request.config.choices,
         {
           directoryName: path.basename(request.directory),
-          availableModules: modules,
+          availableModules: modules.names,
+          recommendedModules: modules.recommended,
         },
       );
       const kept = Array.isArray(config.modules)

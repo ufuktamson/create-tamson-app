@@ -63,8 +63,15 @@ export function parseCliArgs(argv: readonly string[]): CliArgs {
     );
   }
   const { profile, modules } = values;
-  if (profile !== undefined && profile !== 'full' && profile !== 'minimal') {
-    throw usageError(`Unknown --profile "${profile}"; use full or minimal.`);
+  if (
+    profile !== undefined &&
+    profile !== 'recommended' &&
+    profile !== 'full' &&
+    profile !== 'minimal'
+  ) {
+    throw usageError(
+      `Unknown --profile "${profile}"; use recommended, full or minimal.`,
+    );
   }
   if (profile !== undefined && modules !== undefined) {
     throw usageError('Use either --profile or --modules, not both.');
@@ -116,7 +123,8 @@ Options
   -c, --config <file>      Initialization inputs as JSON, in the starter's --config format
       --set <key=value>    One initialization input; repeatable; a value starting with [ or {
                            is JSON
-      --profile <name>     full (every optional module) or minimal (none)
+      --profile <name>     recommended (the starter's suggested modules), full (every
+                           optional module) or minimal (none)
       --modules <list>     Comma-separated optional modules to keep ("" keeps none)
   -y, --yes                Never prompt; inputs come from the options above
       --dry-run            Validate the inputs against the starter in a temporary copy;

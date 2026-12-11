@@ -1,50 +1,177 @@
-import { createInterface } from 'node:readline/promises';
+import {
+  clearScreenDown,
+  emitKeypressEvents,
+  type Key,
+  moveCursor,
+} from 'node:readline';
+import { createInterface, type Interface } from 'node:readline/promises';
 import type { Readable, Writable } from 'node:stream';
+import { styleText } from 'node:util';
+
+interface Choice<T> {
+  label: string;
+  description?: string;
+  value: T;
+}
 
 export interface Prompter {
+  /** A text answer; on a terminal the suggestion is pre-filled and editable. */
   text(question: string, fallback?: string): Promise<string>;
-  choose<T>(
-    question: string,
-    choices: readonly { label: string; value: T }[],
-  ): Promise<T>;
+  /** Arrow keys on a terminal, option numbers otherwise. */
+  choose<T>(question: string, choices: readonly Choice<T>[]): Promise<T>;
   /** Releases the terminal; must be called before a child process reads it. */
   close(): void;
 }
 
+interface RawInput {
+  isTTY?: boolean;
+  isRaw?: boolean;
+  setRawMode?: (mode: boolean) => unknown;
+}
+
+const abortError = () =>
+  Object.assign(new Error('Cancelled'), { name: 'AbortError' });
+
 export function createPrompter(input: Readable, output: Writable): Prompter {
-  const rl = createInterface({ input, output });
+  const raw = input as Readable & RawInput;
+  const tty = Boolean(
+    raw.isTTY &&
+    (output as Writable & { isTTY?: boolean }).isTTY &&
+    typeof raw.setRawMode === 'function',
+  );
+  const style = (format: Parameters<typeof styleText>[0], text: string) =>
+    styleText(format, text, { stream: output });
+  const question = (text: string) =>
+    `${style('cyan', '?')} ${style('bold', text)}`;
+
+  // One reader for the whole session, so that no buffered answer is lost.
+  let rl: Interface | undefined;
   // Ctrl+C rejects the pending question (AbortError) instead of pausing the terminal.
   const cancel = new AbortController();
-  rl.on('SIGINT', () => {
-    cancel.abort();
-  });
-  const ask = async (question: string, fallback?: string) => {
-    const prompt = fallback ? `${question} (${fallback}): ` : `${question}: `;
-    const answer = (await rl.question(prompt, { signal: cancel.signal }))
-      .trim()
-      .replaceAll('\u0000', '');
-    return answer === '' ? (fallback ?? '') : answer;
+  const reader = () => {
+    if (!rl) {
+      rl = createInterface({ input, output, terminal: tty });
+      rl.on('SIGINT', () => {
+        cancel.abort();
+      });
+    }
+    return rl;
   };
+  const ask = async (prompt: string, prefill = '') => {
+    const lines = reader();
+    const pending = lines.question(prompt, { signal: cancel.signal });
+    if (tty && prefill) lines.write(prefill);
+    return (await pending).trim().replaceAll('\u0000', '');
+  };
+
+  const chooseWithKeys = <T>(
+    text: string,
+    choices: readonly Choice<T>[],
+  ): Promise<Choice<T>> =>
+    new Promise((resolve, reject) => {
+      let index = 0;
+      let height = 0;
+      const width = Math.max(
+        40,
+        ((output as Writable & { columns?: number }).columns ?? 80) - 1,
+      );
+      const fit = (line: string) =>
+        line.length > width ? `${line.slice(0, width - 1)}…` : line;
+      const draw = () => {
+        if (height > 0) {
+          moveCursor(output, 0, -height);
+          clearScreenDown(output);
+        }
+        const selected = choices[index];
+        const lines = [
+          `${question(text)} ${style('dim', '↑/↓ move, Enter choose')}`,
+          ...choices.map((choice, position) => {
+            const line = fit(
+              `${position === index ? '❯' : ' '} ${choice.label}`,
+            );
+            return position === index ? style('cyan', line) : line;
+          }),
+          ...(selected?.description
+            ? [style('dim', fit(`  ${selected.description}`))]
+            : []),
+        ];
+        output.write(`${lines.join('\n')}\n`);
+        height = lines.length;
+      };
+      const wasRaw = Boolean(raw.isRaw);
+      const finish = (settle: () => void) => {
+        input.off('keypress', onKeypress);
+        raw.setRawMode?.(wasRaw);
+        input.pause();
+        moveCursor(output, 0, -height);
+        clearScreenDown(output);
+        output.write('\u001b[?25h');
+        settle();
+      };
+      const onKeypress = (_: string, key: Key = {}) => {
+        if (key.ctrl && key.name === 'c') {
+          finish(() => {
+            reject(abortError());
+          });
+          return;
+        }
+        if (key.name === 'up')
+          index = (index - 1 + choices.length) % choices.length;
+        else if (key.name === 'down') index = (index + 1) % choices.length;
+        else if (key.name === 'return') {
+          const chosen = choices[index];
+          if (chosen) {
+            finish(() => {
+              resolve(chosen);
+            });
+            return;
+          }
+        }
+        draw();
+      };
+      emitKeypressEvents(input);
+      raw.setRawMode?.(true);
+      input.resume();
+      output.write('\u001b[?25l');
+      input.on('keypress', onKeypress);
+      draw();
+    });
+
   return {
-    async text(question, fallback) {
+    async text(text, fallback) {
       for (;;) {
-        const answer = await ask(question, fallback);
-        if (answer !== '') return answer;
+        const prompt = tty
+          ? `${question(text)} `
+          : `${question(text)}${fallback ? ` (${fallback})` : ''}: `;
+        const answer = await ask(prompt, fallback);
+        const value = answer === '' ? (fallback ?? '') : answer;
+        if (value !== '') return value;
       }
     },
-    async choose(question, choices) {
-      output.write(`${question}\n`);
-      choices.forEach((choice, index) =>
-        output.write(`  ${index + 1}) ${choice.label}\n`),
-      );
+    async choose(text, choices) {
+      if (tty) {
+        const chosen = await chooseWithKeys(text, choices);
+        output.write(
+          `${style('green', '✔')} ${text} ${style('cyan', chosen.label)}\n`,
+        );
+        return chosen.value;
+      }
+      output.write(`${question(text)}\n`);
+      const width = Math.max(...choices.map((choice) => choice.label.length));
+      choices.forEach((choice, index) => {
+        const line = choice.description
+          ? `${choice.label.padEnd(width)}  ${choice.description}`
+          : choice.label;
+        output.write(`  ${index + 1}) ${line}\n`);
+      });
       for (;;) {
-        const answer = await ask(`Choose 1-${choices.length}`);
+        const answer = await ask(`Choose 1-${choices.length}: `);
         const choice = choices[Number(answer) - 1];
         if (/^\d+$/.test(answer) && choice) return choice.value;
       }
     },
     close: () => {
-      rl.close();
+      rl?.close();
     },
   };
 }

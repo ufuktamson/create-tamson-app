@@ -174,10 +174,28 @@ describe('starter registry and manifest', () => {
       },
       'package.json': { scripts: { init: 'node scripts/init-project.mjs' } },
     });
-    expect(await readStarterModules(root, nest!, 'v1.0.0')).toEqual([
-      'users',
-      'auth',
-    ]);
+    expect(await readStarterModules(root, nest!, 'v1.0.0')).toEqual({
+      names: ['users', 'auth'],
+      recommended: undefined,
+    });
+  });
+
+  it('returns the recommended modules when the starter marks them', async () => {
+    write({
+      'starter.modules.json': {
+        starter: 'nestjs-starter',
+        modules: {
+          users: { recommended: true },
+          auth: { recommended: true },
+          redis: { recommended: false },
+        },
+      },
+      'package.json': { scripts: { init: 'node scripts/init-project.mjs' } },
+    });
+    expect(await readStarterModules(root, nest!, 'v1.0.0')).toEqual({
+      names: ['users', 'auth', 'redis'],
+      recommended: ['users', 'auth'],
+    });
   });
 
   it.each([

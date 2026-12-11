@@ -91,6 +91,23 @@ describe('buildInitConfig', () => {
     ).toEqual(['auth']);
   });
 
+  it('keeps the recommended modules, and explains a starter without them', () => {
+    const recommended = {
+      set: [],
+      profile: 'recommended' as const,
+      modules: undefined,
+    };
+    expect(
+      buildInitConfig({}, recommended, {
+        ...context,
+        recommendedModules: ['users'],
+      }).modules,
+    ).toEqual(['users']);
+    expect(() => buildInitConfig({}, recommended, context)).toThrow(
+      'This starter version has no recommended profile',
+    );
+  });
+
   it('detects whether any non-interactive choice was made', () => {
     expect(hasConfigChoices({ configFile: undefined, ...none })).toBe(false);
     expect(hasConfigChoices({ configFile: 'a.json', ...none })).toBe(true);

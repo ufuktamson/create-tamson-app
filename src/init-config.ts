@@ -11,7 +11,7 @@ import { CliError } from './errors.ts';
  */
 export type InitConfig = Record<string, unknown>;
 
-export type Profile = 'full' | 'minimal';
+export type Profile = 'recommended' | 'full' | 'minimal';
 
 export interface ConfigChoices {
   configFile: string | undefined;
@@ -88,7 +88,11 @@ export async function readConfigFile(file: string): Promise<InitConfig> {
 export function buildInitConfig(
   base: InitConfig,
   choices: Omit<ConfigChoices, 'configFile'>,
-  context: { directoryName: string; availableModules: readonly string[] },
+  context: {
+    directoryName: string;
+    availableModules: readonly string[];
+    recommendedModules?: readonly string[] | undefined;
+  },
 ): InitConfig {
   const config: InitConfig = { ...base };
   for (const setting of choices.set) {
@@ -97,7 +101,15 @@ export function buildInitConfig(
   }
   if (choices.modules !== undefined) config.modules = [...choices.modules];
   else if (choices.profile === 'minimal') config.modules = [];
-  else if (choices.profile === 'full' || config.modules === undefined) {
+  else if (choices.profile === 'recommended') {
+    if (!context.recommendedModules) {
+      throw new CliError(
+        'This starter version has no recommended profile (no module is marked "recommended").',
+        { hint: 'Use --profile full or minimal, or choose with --modules.' },
+      );
+    }
+    config.modules = [...context.recommendedModules];
+  } else if (choices.profile === 'full' || config.modules === undefined) {
     config.modules = [...context.availableModules];
   }
   config.packageName ??= context.directoryName;

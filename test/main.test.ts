@@ -166,7 +166,7 @@ describe('create-tamson-app', () => {
     io.stdout.on('data', (chunk: Buffer) => {
       const text = chunk.toString();
       if (text.includes('Choose 1-3')) answers.write('3\n');
-      if (text.includes('Project directory')) answers.write('\n');
+      if (text.includes('Project folder name')) answers.write('\n');
     });
     expect(await main(io)).toBe(0);
     expect(

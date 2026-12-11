@@ -15,15 +15,22 @@ const readJson = async (file: string): Promise<unknown> => {
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+export interface StarterModules {
+  /** Every optional module, in manifest order. */
+  readonly names: string[];
+  /** Modules marked `"recommended": true`; undefined for starter versions without the flag. */
+  readonly recommended: string[] | undefined;
+}
+
 /**
  * Confirms the fetched files are an uninitialized release of the expected starter and returns
- * its optional module names. Reads only the manifest format shared by every starter.
+ * its optional modules. Reads only the manifest format shared by every starter.
  */
 export async function readStarterModules(
   directory: string,
   starter: StarterDefinition,
   version: string,
-): Promise<string[]> {
+): Promise<StarterModules> {
   const notAStarter = (reason: string) =>
     new CliError(
       `${starter.repository} ${version} cannot be generated: ${reason}`,
@@ -53,5 +60,18 @@ export async function readStarterModules(
   ) {
     throw notAStarter('package.json has no "init" script.');
   }
-  return isObject(manifest.modules) ? Object.keys(manifest.modules) : [];
+  const modules = isObject(manifest.modules) ? manifest.modules : {};
+  const names = Object.keys(modules);
+  const flagged = names.filter((name) => {
+    const module = modules[name];
+    return isObject(module) && typeof module.recommended === 'boolean';
+  });
+  const recommended =
+    flagged.length > 0
+      ? names.filter((name) => {
+          const module = modules[name];
+          return isObject(module) && module.recommended === true;
+        })
+      : undefined;
+  return { names, recommended };
 }

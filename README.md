@@ -27,7 +27,9 @@ npm ci && npm run build
 node dist/cli.js                          # interactive: choose a starter and a directory
 ```
 
-Interactive runs let the starter ask for its inputs (name, identifiers, modules) and confirm its plan.
+Interactive runs use arrow-key menus. After you choose the starter and the folder, the starter asks for a name, a short description, the copyright holder (the legal owner; there is no default) and a feature profile: **Recommended**, **Full**, **Minimal** or **Custom**. Package names, slugs, URL schemes, database names and cookie prefixes are derived from the name; review them under "Technical settings" or accept them. The starter then shows its plan and asks for confirmation.
+
+When it finishes, the project has a local environment file with generated development secrets (ignored by Git) and the terminal prints the commands to start it, for example `cd acme-api && nvm use && docker compose up -d postgres && npm run db:migrate && npm run start:dev`.
 
 ## Usage
 
@@ -40,7 +42,8 @@ create-tamson-app [directory] [options]
       --source <location>  A local clone or a Git URL; default: github.com/ufuktamson/<repository>
   -c, --config <file>      Initialization inputs (JSON, the starter's --config format)
       --set <key=value>    One input; repeatable; values starting with [ or { are JSON
-      --profile <name>     full (every optional module) or minimal (none)
+      --profile <name>     recommended (the starter's suggested modules), full (every
+                           optional module) or minimal (none)
       --modules <list>     Optional modules to keep, comma-separated ("" keeps none)
   -y, --yes                Never prompt
       --dry-run            Validate the inputs against the starter in a temporary copy
@@ -49,8 +52,8 @@ create-tamson-app [directory] [options]
 
 Without a terminal, or when `--config`, `--set`, `--profile` or `--modules` is given, initialization is non-interactive:
 
-- `packageName` defaults to the directory name.
-- Without a module choice, every optional module is kept (the full profile).
+- `packageName` defaults to the directory name. The starter derives its other identifiers (database name, cookie prefix, slug, scheme, the other platform's app ID) when they are missing; given values always win.
+- Without a module choice, every optional module is kept (the full profile), as before.
 - Precedence, lowest to highest: config file, then `--set`, then `--profile` or `--modules`.
 
 ### Examples
@@ -66,6 +69,11 @@ create-tamson-app gen-nestjs-minimal --starter nestjs --source ../nestjs-starter
 create-tamson-app gen-nextjs-minimal -s nextjs \
   --source https://github.com/ufuktamson/nextjs-starter.git --ref main \
   -c ../nextjs-starter/.github/ci/init-minimal.json --profile minimal --yes
+
+# Recommended modules, inputs given on the command line, everything else derived
+create-tamson-app acme-web -s nextjs --source ../nextjs-starter --ref main --profile recommended \
+  --set displayName="Acme Web" --set description="Acme's public site." \
+  --set copyrightHolder="Acme Ltd." --set siteUrl=https://acme.example --yes
 
 # Check inputs against the starter without creating anything
 create-tamson-app acme-dry -s nestjs --source ../nestjs-starter --ref main \

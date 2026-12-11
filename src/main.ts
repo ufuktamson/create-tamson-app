@@ -52,7 +52,10 @@ export function checkNodeVersion(version: string): void {
     throw new CliError(
       `Node.js ${MINIMUM_NODE.join('.')} or newer is required (found ${version}).`,
       {
-        hint: 'The starters target the Node.js 26 LTS line; install it and run again.',
+        hint:
+          'The starters target the Node.js 26 line. With nvm: "nvm install 26 && nvm use 26"; ' +
+          'with fnm: "fnm use --install-if-missing 26"; with Volta: "volta install node@26". ' +
+          'Then run create-tamson-app again. Generated projects pin the exact version in .nvmrc.',
       },
     );
   }
@@ -133,14 +136,15 @@ export async function main(io: Io): Promise<number> {
       const prompter = createPrompter(io.stdin, io.stdout);
       try {
         starter ??= await prompter.choose(
-          'Which starter?',
+          'What do you want to create?',
           STARTERS.map((entry) => ({
-            label: `${entry.id} — ${entry.summary}`,
+            label: entry.title,
+            description: entry.summary,
             value: entry,
           })),
         );
         directory ??= await prompter.text(
-          'Project directory',
+          'Project folder name (created in the current directory)',
           `my-${starter.id}-app`,
         );
       } finally {

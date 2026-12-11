@@ -58,7 +58,10 @@ describe('parseCliArgs', () => {
   it.each([
     [['--bogus'], "Unknown option '--bogus'."],
     [['a', 'b'], 'Expected one project directory, got: a b'],
-    [['--profile', 'tiny'], 'Unknown --profile "tiny"; use full or minimal.'],
+    [
+      ['--profile', 'tiny'],
+      'Unknown --profile "tiny"; use recommended, full or minimal.',
+    ],
     [
       ['--profile', 'full', '--modules', 'auth'],
       'Use either --profile or --modules, not both.',
