@@ -32,15 +32,27 @@ interface RawInput {
 const abortError = () =>
   Object.assign(new Error('Cancelled'), { name: 'AbortError' });
 
-export function createPrompter(input: Readable, output: Writable): Prompter {
+export function createPrompter(
+  input: Readable,
+  output: Writable,
+  plain = false,
+): Prompter {
   const raw = input as Readable & RawInput;
+  const screen = output as Writable & {
+    isTTY?: boolean;
+    columns?: number;
+    rows?: number;
+  };
   const tty = Boolean(
+    !plain &&
     raw.isTTY &&
-    (output as Writable & { isTTY?: boolean }).isTTY &&
+    screen.isTTY &&
+    (screen.columns ?? 80) >= 42 &&
+    (screen.rows ?? 24) >= 18 &&
     typeof raw.setRawMode === 'function',
   );
   const style = (format: Parameters<typeof styleText>[0], text: string) =>
-    styleText(format, text, { stream: output });
+    plain ? text : styleText(format, text, { stream: output });
   const question = (text: string) =>
     `${style('cyan', '?')} ${style('bold', text)}`;
 
@@ -71,12 +83,21 @@ export function createPrompter(input: Readable, output: Writable): Prompter {
     new Promise((resolve, reject) => {
       let index = 0;
       let height = 0;
-      const width = Math.max(
-        40,
-        ((output as Writable & { columns?: number }).columns ?? 80) - 1,
-      );
+      const width = Math.max(10, (screen.columns ?? 80) - 1);
       const fit = (line: string) =>
         line.length > width ? `${line.slice(0, width - 1)}…` : line;
+      const wrap = (text: string) => {
+        const lines: string[] = [];
+        let line = '';
+        for (const word of text.split(' ')) {
+          if (line && line.length + word.length + 1 > width) {
+            lines.push(fit(line));
+            line = '';
+          }
+          line += (line ? ' ' : '') + word;
+        }
+        return [...lines, fit(line)];
+      };
       const draw = () => {
         if (height > 0) {
           moveCursor(output, 0, -height);
@@ -84,7 +105,10 @@ export function createPrompter(input: Readable, output: Writable): Prompter {
         }
         const selected = choices[index];
         const lines = [
-          `${question(text)} ${style('dim', '↑/↓ move, Enter choose')}`,
+          ...wrap(text).map((line) => question(line)),
+          ...wrap('Up/down: move  Enter: choose').map((line) =>
+            style('dim', line),
+          ),
           ...choices.map((choice, position) => {
             const line = fit(
               `${position === index ? '❯' : ' '} ${choice.label}`,
@@ -92,7 +116,7 @@ export function createPrompter(input: Readable, output: Writable): Prompter {
             return position === index ? style('cyan', line) : line;
           }),
           ...(selected?.description
-            ? [style('dim', fit(`  ${selected.description}`))]
+            ? wrap(selected.description).map((line) => style('dim', line))
             : []),
         ];
         output.write(`${lines.join('\n')}\n`);
@@ -157,12 +181,9 @@ export function createPrompter(input: Readable, output: Writable): Prompter {
         return chosen.value;
       }
       output.write(`${question(text)}\n`);
-      const width = Math.max(...choices.map((choice) => choice.label.length));
       choices.forEach((choice, index) => {
-        const line = choice.description
-          ? `${choice.label.padEnd(width)}  ${choice.description}`
-          : choice.label;
-        output.write(`  ${index + 1}) ${line}\n`);
+        output.write(`  ${index + 1}) ${choice.label}\n`);
+        if (choice.description) output.write(`     ${choice.description}\n`);
       });
       for (;;) {
         const answer = await ask(`Choose 1-${choices.length}: `);

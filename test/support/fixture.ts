@@ -45,6 +45,12 @@ if (record.config?.fail === 'input') {
   process.exit(1);
 }
 if (args.includes('--dry-run')) process.exit(0);
+if (process.env.FIXTURE_SUMMARY === '1') {
+  writeFileSync(process.env.TAMSON_INIT_RESULT, JSON.stringify({
+    title: 'Acme is ready.',
+    steps: 'Next steps\\n  npm run start:dev',
+  }));
+}
 writeFileSync('README.md', '# ' + (record.config?.displayName ?? 'Prompted') + '\\n');
 if (record.config?.fail !== 'no-marker') {
   writeFileSync('.starter-kit.json', JSON.stringify({ modules: record.config?.modules }) + '\\n');

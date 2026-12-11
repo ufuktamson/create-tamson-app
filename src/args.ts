@@ -15,6 +15,8 @@ export interface CliArgs {
   modules: string[] | undefined;
   yes: boolean;
   dryRun: boolean;
+  verbose: boolean | undefined;
+  plain: boolean | undefined;
   keepOnFailure: boolean;
   help: boolean;
   version: boolean;
@@ -30,6 +32,8 @@ const options = {
   modules: { type: 'string' },
   yes: { type: 'boolean', short: 'y' },
   'dry-run': { type: 'boolean' },
+  verbose: { type: 'boolean' },
+  plain: { type: 'boolean' },
   'keep-on-failure': { type: 'boolean' },
   help: { type: 'boolean', short: 'h' },
   version: { type: 'boolean', short: 'v' },
@@ -93,6 +97,8 @@ export function parseCliArgs(argv: readonly string[]): CliArgs {
             .filter(Boolean),
     yes: values.yes ?? false,
     dryRun: values['dry-run'] ?? false,
+    verbose: values.verbose,
+    plain: values.plain,
     keepOnFailure: values['keep-on-failure'] ?? false,
     help: values.help ?? false,
     version: values.version ?? false,
@@ -130,6 +136,8 @@ Options
       --dry-run            Validate the inputs against the starter in a temporary copy;
                            nothing is created
       --keep-on-failure    Keep the incomplete project directory after a failure
+      --verbose            Show source details and initializer diagnostics
+      --plain              Use numbered menus and unstyled output
   -h, --help               Show this help
   -v, --version            Show the version
 

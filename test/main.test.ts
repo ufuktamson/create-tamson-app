@@ -60,6 +60,7 @@ describe('create-tamson-app', () => {
       'acme.json',
       '--set',
       'databaseName=acme',
+      '--verbose',
       '--yes',
     );
     expect(result.err).toBe('');
@@ -115,6 +116,25 @@ describe('create-tamson-app', () => {
     expect(result.out).toContain('cd acme-api');
   });
 
+  it('prints a single starter-owned summary with commands in plain mode', async () => {
+    env.FIXTURE_SUMMARY = '1';
+    const result = await runCli(
+      'acme',
+      '-s',
+      'nestjs',
+      '--source',
+      starter,
+      '--plain',
+    );
+    expect(result.code).toBe(0);
+    expect(result.out).toContain('Tamson Starter Kits');
+    expect(result.out.match(/Acme is ready\./g)).toHaveLength(1);
+    expect(result.out).toContain('cd acme');
+    expect(result.out).toContain('npm run start:dev');
+    expect(result.out).not.toContain('Created acme from');
+    expect(result.out).not.toContain('\u001b');
+  });
+
   it('uses the minimal profile and a branch fetched over a Git URL', async () => {
     const result = await runCli(
       'nested/acme',
@@ -154,7 +174,7 @@ describe('create-tamson-app', () => {
     );
     expect(await main(io)).toBe(0);
     expect(readRecord(env).args).toEqual([]);
-    expect(io.output()).toContain('asked by the starter');
+    expect(io.output()).toContain('Set up your project');
   });
 
   it('asks for the starter and directory when they are missing in a terminal', async () => {

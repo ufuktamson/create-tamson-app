@@ -38,7 +38,10 @@ npm create tamson-app@0.1.0 -- my-app --starter nextjs
 
 The first command prompts for the starter and destination. The second supplies those choices and prompts for the remaining initialization inputs.
 
-Interactive runs use arrow-key menus. After you choose the starter and the folder, the starter asks for a name, a short description, the copyright holder (the legal owner; there is no default) and a feature profile: **Recommended**, **Full**, **Minimal** or **Custom**. Package names, slugs, URL schemes, database names and cookie prefixes are derived from the name; review them under "Technical settings" or accept them. The starter then shows its plan and asks for confirmation.
+Interactive setup asks for the project name, a short description, the person or company
+that owns the code, and a feature profile. You can review technical values under Advanced
+settings. Use `--plain` for numbered menus and unstyled output, or `--verbose` for
+source and setup diagnostics. The final summary lists the exact startup commands.
 
 When it finishes, the project has a local environment file with generated development secrets (ignored by Git) and the terminal prints the commands to start it, for example `cd acme-api && nvm use && docker compose up -d postgres && npm run db:migrate && npm run start:dev`.
 

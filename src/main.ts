@@ -90,9 +90,14 @@ function describeInputs(args: CliArgs, useConfig: boolean): string {
 }
 
 export async function main(io: Io): Promise<number> {
-  const reporter = createReporter(io.stdout, io.stderr, io.color);
+  let reporter = createReporter(io.stdout, io.stderr, io.color);
   try {
     const args = parseCliArgs(io.argv);
+    const plain =
+      args.plain === true ||
+      io.env.TAMSON_PLAIN === '1' ||
+      io.env.TERM === 'dumb';
+    reporter = createReporter(io.stdout, io.stderr, io.color && !plain);
     const version = await readVersion();
     if (args.help) {
       io.stdout.write(helpText(version));
@@ -104,6 +109,7 @@ export async function main(io: Io): Promise<number> {
     }
 
     checkNodeVersion(io.nodeVersion);
+    reporter.welcome();
     const interactive = io.interactive && !args.yes;
     const choices = {
       configFile: args.config,
@@ -130,7 +136,7 @@ export async function main(io: Io): Promise<number> {
       }
     }
     if (interactive && (!starter || !directory)) {
-      const prompter = createPrompter(io.stdin, io.stdout);
+      const prompter = createPrompter(io.stdin, io.stdout, plain);
       try {
         starter ??= await prompter.choose(
           'What do you want to create?',
@@ -157,7 +163,12 @@ export async function main(io: Io): Promise<number> {
 
     const target = await checkDestination(path.resolve(io.cwd, directory));
     // Git must not wait for a password nobody can type.
-    const env = interactive ? io.env : { ...io.env, GIT_TERMINAL_PROMPT: '0' };
+    const env = {
+      ...io.env,
+      ...(interactive ? {} : { GIT_TERMINAL_PROMPT: '0' }),
+      ...(plain ? { TAMSON_PLAIN: '1', NO_COLOR: '1' } : {}),
+      ...(args.verbose ? { TAMSON_VERBOSE: '1' } : {}),
+    };
     await checkTools(env);
     await checkGitIdentity(env);
     const source: StarterSource = args.source
@@ -165,11 +176,13 @@ export async function main(io: Io): Promise<number> {
       : { kind: 'remote', location: defaultSource(starter) };
     const ref = args.ref ?? (await resolveLatestRelease(source, env));
 
-    reporter.line(`create-tamson-app ${version}`);
-    reporter.detail('Starter', `${starter.repository} ${ref}`);
-    reporter.detail('Source', displayLocation(source));
-    reporter.detail('Directory', target);
-    reporter.detail('Inputs', describeInputs(args, useConfig));
+    reporter.line(starter.title);
+    if (env.TAMSON_VERBOSE === '1') {
+      reporter.detail('Version', `create-tamson-app ${version} / ${ref}`);
+      reporter.detail('Source', displayLocation(source));
+      reporter.detail('Directory', target);
+      reporter.detail('Inputs', describeInputs(args, useConfig));
+    }
     if (args.dryRun)
       reporter.detail(
         'Dry run',
@@ -203,20 +216,25 @@ export async function main(io: Io): Promise<number> {
       return 0;
     }
     const shown = path.relative(io.cwd, target) || '.';
-    reporter.success(`Created ${shown} from ${starter.repository} ${ref}`);
-    if (result.projectCommit) {
+    reporter.success(
+      result.summary?.title ??
+        `Created ${shown} from ${starter.repository} ${ref}`,
+    );
+    if (result.projectCommit && env.TAMSON_VERBOSE === '1') {
       reporter.detail(
         'Commits',
         'the starter source, then its initialization (git log)',
       );
     }
-    reporter.line('\nNext steps');
-    if (shown !== '.')
-      reporter.line(
-        `  cd ${shown.includes(' ') ? JSON.stringify(shown) : shown}`,
-      );
+    if (shown !== '.') {
+      const safe = /^(?!-)[-\w./]+$/.test(shown)
+        ? shown
+        : `-- '${shown.replaceAll("'", "'\\''")}'`;
+      reporter.line(`  cd ${safe}`);
+    }
     reporter.line(
-      '  Then follow the next steps printed by the initializer above (also README.md).',
+      result.summary?.steps ??
+        '  See the generated README.md for startup commands.',
     );
     return 0;
   } catch (error) {

@@ -6,6 +6,7 @@ export interface TextOutput {
 
 export interface Reporter {
   line(text?: string): void;
+  welcome(): void;
   step(index: number, total: number, text: string): void;
   detail(label: string, value: string): void;
   success(text: string): void;
@@ -31,6 +32,10 @@ export function createReporter(
   const paint = (code: keyof typeof codes, text: string) =>
     color ? `\u001B[${codes[code]}m${text}\u001B[0m` : text;
   return {
+    welcome: () => {
+      stdout.write(paint('bold', 'Tamson Starter Kits') + '\n');
+      stdout.write('Start with working code. Learn what powers it.\n\n');
+    },
     line: (text = '') => stdout.write(`${text}\n`),
     step: (index, total, text) =>
       stdout.write(`\n${paint('cyan', `[${index}/${total}]`)} ${text}\n`),

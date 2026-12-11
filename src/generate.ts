@@ -1,4 +1,4 @@
-import { access, mkdtemp, rm } from 'node:fs/promises';
+import { access, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -41,6 +41,7 @@ export interface GenerateResult {
   starterCommit: string;
   /** The project's initialization commit; undefined for a dry run or a failed final commit. */
   projectCommit: string | undefined;
+  summary?: { title: string; steps: string };
 }
 
 const MARKER = '.starter-kit.json';
@@ -57,10 +58,11 @@ export async function generate(
 ): Promise<GenerateResult> {
   const { reporter, env } = context;
   const { starter, ref, dryRun } = request;
-  const total = dryRun ? 3 : 4;
+  const total = dryRun ? 2 : 3;
   let destination: PreparedDestination | undefined;
   let dryRunRoot: string | undefined;
   let disposeConfig: (() => Promise<void>) | undefined;
+  let resultRoot: string | undefined;
   let completed = false;
 
   try {
@@ -76,12 +78,11 @@ export async function generate(
       workdir = destination.path;
     }
 
-    reporter.step(1, total, `Fetching ${starter.repository} ${ref}`);
+    reporter.step(1, total, 'Get the starter');
     const starterCommit = await fetchStarter(request.source, ref, workdir, env);
     const modules = await readStarterModules(workdir, starter, ref);
-    reporter.detail('Commit', starterCommit);
+    if (env.TAMSON_VERBOSE === '1') reporter.detail('Commit', starterCommit);
 
-    reporter.step(2, total, 'Recording the starter as the first commit');
     await initRepository(workdir, env);
     const source =
       request.source.kind === 'remote'
@@ -95,7 +96,11 @@ export async function generate(
       env,
     );
 
-    reporter.step(3, total, `Running the starter's initializer (npm run init)`);
+    reporter.step(
+      2,
+      total,
+      dryRun ? 'Check project settings' : 'Set up your project',
+    );
     const initArgs = ['run', '--silent', 'init', '--'];
     if (request.config) {
       const config = buildInitConfig(
@@ -110,16 +115,22 @@ export async function generate(
       const kept = Array.isArray(config.modules)
         ? config.modules.map(String)
         : [];
-      reporter.detail('Modules', kept.length > 0 ? kept.join(', ') : 'none');
+      if (env.TAMSON_VERBOSE === '1')
+        reporter.detail('Modules', kept.length > 0 ? kept.join(', ') : 'none');
       const temporary = await writeTemporaryConfig(config);
       disposeConfig = temporary.dispose;
       initArgs.push('--config', temporary.file, '--yes');
-    } else {
-      reporter.detail('Inputs', 'the initializer asks for them');
     }
     if (dryRun) initArgs.push('--dry-run');
     reporter.line();
-    const code = await runAttached('npm', initArgs, { cwd: workdir, env });
+    resultRoot = await mkdtemp(
+      path.join(tmpdir(), 'create-tamson-app-result-'),
+    );
+    const resultFile = path.join(resultRoot, 'summary.json');
+    const code = await runAttached('npm', initArgs, {
+      cwd: workdir,
+      env: { ...env, TAMSON_INIT_RESULT: resultFile },
+    });
     if (context.interrupted()) throw new CliError('Cancelled.');
     if (code !== 0) {
       throw new CliError(
@@ -145,21 +156,39 @@ export async function generate(
       );
     }
     completed = true;
+    const reported = await readFile(resultFile, 'utf8').then(
+      (contents) => {
+        try {
+          const value = JSON.parse(contents) as Partial<
+            NonNullable<GenerateResult['summary']>
+          > | null;
+          if (
+            typeof value?.title === 'string' &&
+            typeof value.steps === 'string'
+          )
+            return { summary: { title: value.title, steps: value.steps } };
+        } catch {
+          // Older starters do not use this channel.
+        }
+        return {};
+      },
+      () => ({}),
+    );
 
-    reporter.step(4, total, 'Committing the initialized project');
+    reporter.step(3, total, 'Save your project');
     try {
       const projectCommit = await commitAll(
         workdir,
         `chore: initialize the project from ${starter.repository} ${ref}`,
         env,
       );
-      return { starterCommit, projectCommit };
+      return { starterCommit, projectCommit, ...reported };
     } catch (error) {
       reporter.warn(
         `The project is complete, but committing it failed: ${(error as Error).message}\n` +
           '  Review it with "git status" and commit it yourself.',
       );
-      return { starterCommit, projectCommit: undefined };
+      return { starterCommit, projectCommit: undefined, ...reported };
     }
   } catch (error) {
     if (destination && !completed && !dryRun) {
@@ -175,6 +204,7 @@ export async function generate(
     throw error;
   } finally {
     await disposeConfig?.();
+    if (resultRoot) await rm(resultRoot, { recursive: true, force: true });
     if (dryRunRoot) await rm(dryRunRoot, { recursive: true, force: true });
   }
 }
