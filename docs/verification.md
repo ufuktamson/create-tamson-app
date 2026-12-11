@@ -131,6 +131,41 @@ Real generations through the CLI (`--ref main`, `--config` the starter's `.githu
 
 The three NestJS runs ran in parallel, as did the two Next.js runs. `fe948df` later added the unit tests to the NestJS matrix only.
 
+## Developer experience (2026-12-11)
+
+Guided setup and local-development changes: NestJS `55a6efa`, `c84e717`; Next.js `352c7f5`, `ab31059`; React Native `1480653`, `cc38801`; CLI `014697e`. Codex's earlier CI commits (React Native `4b09d7e`, `36ddf1f`; CLI `b90fb41`) are included unchanged; their hosted runs are pending.
+
+Gates at those commits: every repository's `npm run validate` passes (NestJS unit 48, scripts 51; Next.js Vitest 204, scripts 80; React Native Jest 150 with 95.53% lines and 90.5% branches, scripts 111; CLI 80). `npm run check:modules`: NestJS 24/24, Next.js 64/64, React Native 2/2. Gitleaks: no leaks.
+
+Fresh generations through the built CLI from the committed `main`, each ending with two commits, a clean tree and an ignored local env file (mode 600 where it holds secrets):
+
+| Starter      | Path                                                                                   | Result     |
+| ------------ | -------------------------------------------------------------------------------------- | ---------- |
+| NestJS       | Beginner, pseudo-terminal: arrow keys, Enter on every suggestion, Recommended          | PASS, 85 s |
+| NestJS       | Non-interactive: three `--set` values, everything else derived, Full by default        | PASS, 42 s |
+| Next.js      | Beginner, pseudo-terminal: Recommended, both languages, NestJS as the sign-in API      | PASS, 48 s |
+| Next.js      | Non-interactive: README example, `--profile recommended`, `siteUrl` given              | PASS, 44 s |
+| React Native | Beginner, pseudo-terminal: domain `acme.com` gives `com.acme.acmefield` on both stores | PASS, 80 s |
+
+The beginner runs typed only the project name, the copyright holder (an empty answer was rejected with "Enter the owner as it should appear in LICENSE") and, for React Native, the domain.
+
+Quick Start on the generated projects, as their READMEs give it:
+
+- **NestJS (full):** `npm run setup` kept the existing `.env`; `docker compose up -d postgres redis` started both on the ports setup had chosen (5434 and 6380, because other containers held 5432, 5433 and 6379); `npm run db:migrate` applied the baseline; `npm run start:dev` served `/health/ready` (database and Redis up) and `/docs` on port 4000. Registration, sign-in and `/v1/users/me` worked with the generated `JWT_ACCESS_SECRET` (401 without a token).
+- **Next.js (recommended):** `npm run dev` served the site on 3000 beside the API on 4000. Signing in through the real form in Chrome reached the local NestJS API and set `__Host-acme-web-session`. A second `npm run dev` stopped before starting, with the `lsof` command and the `PORT=3001 SITE_URL=http://localhost:3001` alternative.
+- **React Native:** `npm run setup`, `--check ios` and `--check android` passed on this machine (Xcode 27.2, CocoaPods 1.16.2, JDK 17, `ANDROID_HOME` set). No native build ran in this round: native files did not change, and the Android build, Maestro and device checks remain open.
+
+Defects found by these runs, each fixed with a test that failed first:
+
+| Starter | Defect                                                                                                                                            | Commit    |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| NestJS  | The free-port probe bound `127.0.0.1` only; a container publishing 5433 on `0.0.0.0` was missed, and migrations reached that container's database | `c84e717` |
+| NestJS  | Setup appended keys the example lacked, so a project without Redis got `REDIS_PORT`                                                               | `c84e717` |
+| Next.js | `--set` without `locales` failed at step 1, although the interactive default is English and Turkish                                               | `ab31059` |
+| RN      | Choosing Recommended printed "full profile" (the two are identical with one module) without saying so                                             | `cc38801` |
+
+The failed migration was refused authentication; nothing in the other container was changed. Observed, not changed: in `next dev` only, the browser console shows CSP reports for the development overlay's inline styles and React's warning about the theme script. The production build's Playwright suite, which fails on console errors, is unaffected.
+
 ## Open
 
 - **Hosted CI.** `.github/workflows/ci.yml` passes actionlint 1.7.12 but has not run on GitHub-hosted runners. The starters' new `check:modules` steps have not run there either; on this 10-CPU machine they take 88 s (NestJS), about 5 minutes (Next.js) and under a minute (React Native), and hosted runners have fewer cores. The owner reported on 2026-12-11 that the account's GitHub Actions minutes are used up. Its generation matrix needs a `STARTERS_READ_TOKEN` secret while the starters are private.
