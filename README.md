@@ -1,0 +1,128 @@
+# create-tamson-app
+
+Creates a project from a versioned Tamson starter (React Native, Next.js or NestJS) and initializes it with that starter's own initializer.
+
+The CLI makes no project-specific changes itself. It does three things:
+
+1. Fetches the committed files of a starter version into a new directory.
+2. Records them as the project's first commit.
+3. Runs the starter's `npm run init`, which validates the inputs, removes unselected modules, installs dependencies and runs the project's quality gates in a staging copy before anything is applied.
+
+On success it commits the result. If anything fails before that, it removes everything it created. See the [architecture](docs/architecture.md) and [engineering-standards ADR-0011](https://github.com/ufuktamson/engineering-standards/blob/main/docs/adr/0011-project-generation-and-initialization.md).
+
+> **Not published yet.** npm publication is Phase 7, so `npm create tamson-app` does not work yet. `package.json` stays `"private": true` until then. Run the CLI from a clone, as shown below.
+
+## Requirements
+
+- macOS or Linux.
+- Node.js 26.15 or later (`.nvmrc`), npm 11, Git and `tar` on `PATH`.
+- A Git author identity (`git config user.name` and `user.email`).
+- Read access to the starter repository. The repositories are private for now: the CLI uses your own Git credentials and never asks for, stores or prints a token.
+- The starter's own prerequisites for the generated project, as its README lists them. Initialization runs that project's `npm run validate`.
+
+## Quick start
+
+```sh
+npm ci && npm run build
+node dist/cli.js                          # interactive: choose a starter and a directory
+```
+
+Interactive runs let the starter ask for its inputs (name, identifiers, modules) and confirm its plan.
+
+## Usage
+
+```text
+create-tamson-app [directory] [options]
+
+  -s, --starter <id>       react-native, nextjs or nestjs (a repository name also works)
+  -r, --ref <ref>          Release tag; default: the latest vMAJOR.MINOR.PATCH tag.
+                           A branch or commit is accepted when chosen explicitly
+      --source <location>  A local clone or a Git URL; default: github.com/ufuktamson/<repository>
+  -c, --config <file>      Initialization inputs (JSON, the starter's --config format)
+      --set <key=value>    One input; repeatable; values starting with [ or { are JSON
+      --profile <name>     full (every optional module) or minimal (none)
+      --modules <list>     Optional modules to keep, comma-separated ("" keeps none)
+  -y, --yes                Never prompt
+      --dry-run            Validate the inputs against the starter in a temporary copy
+      --keep-on-failure    Keep the incomplete directory after a failure
+```
+
+Without a terminal, or when `--config`, `--set`, `--profile` or `--modules` is given, initialization is non-interactive:
+
+- `packageName` defaults to the directory name.
+- Without a module choice, every optional module is kept (the full profile).
+- Precedence, lowest to highest: config file, then `--set`, then `--profile` or `--modules`.
+
+### Examples
+
+These are the forms used in the recorded runs ([docs/verification.md](docs/verification.md)), which used each starter's `.github/ci/init-minimal.json` as the config file. No release tag exists yet, so they pass `--ref main`.
+
+```sh
+# NestJS API, minimal profile, from a local clone
+create-tamson-app gen-nestjs-minimal --starter nestjs --source ../nestjs-starter --ref main \
+  --config ../nestjs-starter/.github/ci/init-minimal.json --profile minimal --yes
+
+# Next.js web app from the private GitHub repository, using your own Git credentials
+create-tamson-app gen-nextjs-minimal -s nextjs \
+  --source https://github.com/ufuktamson/nextjs-starter.git --ref main \
+  -c ../nextjs-starter/.github/ci/init-minimal.json --profile minimal --yes
+
+# Check inputs against the starter without creating anything
+create-tamson-app acme-dry -s nestjs --source ../nestjs-starter --ref main \
+  -c ../nestjs-starter/.github/ci/init-minimal.json --dry-run
+
+# Interactive: choose the starter and directory, then answer the starter's own questions
+create-tamson-app --source ../nestjs-starter --ref main
+```
+
+Once release tags exist, `--source` and `--ref` can be left out: `create-tamson-app acme-api -s nestjs -c acme-api.json --yes` uses the latest release from GitHub. Release selection is covered by tests with tagged fixture repositories; the starters have no release tag yet.
+
+### Initialization inputs
+
+Each starter defines and validates its own inputs. The common ones are `packageName`, `displayName`, `description`, `copyrightHolder` and `modules`. When something is missing or invalid, the starter's step 1 lists every problem. Its `docs/initialization.md` is the full reference.
+
+| Starter        | Additional inputs                                                       | Example config (in the starter) |
+| -------------- | ----------------------------------------------------------------------- | ------------------------------- |
+| `react-native` | `name`, `slug`, `scheme`, `iosBundleIdentifier`, `androidApplicationId` | `.github/ci/init-minimal.json`  |
+| `nextjs`       | `siteUrl`, `locales`, `cookiePrefix`                                    | `.github/ci/init-minimal.json`  |
+| `nestjs`       | `databaseName`, `problemTypeBaseUrl`                                    | `.github/ci/init-minimal.json`  |
+
+```json
+{
+  "displayName": "Acme Inventory API",
+  "description": "Inventory service for Acme warehouses.",
+  "copyrightHolder": "Acme Ltd.",
+  "databaseName": "acme_inventory",
+  "problemTypeBaseUrl": "https://errors.acme.example/problems"
+}
+```
+
+### Known limitations
+
+- Starter CI verifies the full and minimal profiles. Of the custom module selections generated so far, NestJS with only `users` and `auth` passes. NestJS without `queue`, without `redis`, or without `auth` and `rbac` fails the starter's staged checks. The CLI then removes the project, so nothing is left half-generated. Other custom selections are unverified. See engineering-standards `PROGRESS.md` (B6-1).
+- Windows is not supported.
+
+## What happens on failure
+
+| When                                   | Result                                                                                                                                    |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Before anything is created             | Usage errors exit with 2; a non-empty directory, missing tools, a missing Git identity, an unreadable source or a missing tag exit with 1 |
+| Fetching, or the starter's initializer | The directory is removed (or emptied, if it already existed empty); exit 1. `--keep-on-failure` keeps it for inspection                   |
+| Ctrl+C                                 | The running command stops, the directory is removed; exit 130                                                                             |
+| Only the final commit fails            | The project is complete and kept; commit it yourself                                                                                      |
+
+The initializer's own output names the failing step and its cause.
+
+## Development
+
+| Command            | Verifies                                                                         |
+| ------------------ | -------------------------------------------------------------------------------- |
+| `npm ci`           | Clean install from the lockfile                                                  |
+| `npm run validate` | Format, lint (zero warnings), typecheck, Knip, build, Vitest with coverage (80%) |
+| `npm run dev`      | Runs the CLI from source (`node src/cli.ts`)                                     |
+
+Agent and contributor rules: [AGENTS.md](AGENTS.md). Dependencies: [docs/dependencies.md](docs/dependencies.md). Decisions: [docs/adr/](docs/adr/README.md).
+
+## License
+
+MIT © Niyazi Ufuk Tamson
