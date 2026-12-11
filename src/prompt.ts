@@ -53,6 +53,26 @@ export function createPrompter(
   );
   const style = (format: Parameters<typeof styleText>[0], text: string) =>
     plain ? text : styleText(format, text, { stream: output });
+  const width = () => Math.max(1, (screen.columns ?? 80) - 1);
+  const wrap = (text: string, prefix = '') => {
+    const limit = Math.max(1, width() - prefix.length);
+    const lines: string[] = [];
+    let line = '';
+    for (const word of text.split(/\s+/)) {
+      if (line && line.length + word.length + 1 > limit) {
+        lines.push(line);
+        line = '';
+      }
+      const chars = Array.from(word);
+      while (chars.length > limit) lines.push(chars.splice(0, limit).join(''));
+      line += (line ? ' ' : '') + chars.join('');
+    }
+    lines.push(line);
+    return lines.map(
+      (value, index) =>
+        (index === 0 ? prefix : ' '.repeat(prefix.length)) + value,
+    );
+  };
   const question = (text: string) =>
     `${style('cyan', '?')} ${style('bold', text)}`;
 
@@ -83,21 +103,6 @@ export function createPrompter(
     new Promise((resolve, reject) => {
       let index = 0;
       let height = 0;
-      const width = Math.max(10, (screen.columns ?? 80) - 1);
-      const fit = (line: string) =>
-        line.length > width ? `${line.slice(0, width - 1)}…` : line;
-      const wrap = (text: string) => {
-        const lines: string[] = [];
-        let line = '';
-        for (const word of text.split(' ')) {
-          if (line && line.length + word.length + 1 > width) {
-            lines.push(fit(line));
-            line = '';
-          }
-          line += (line ? ' ' : '') + word;
-        }
-        return [...lines, fit(line)];
-      };
       const draw = () => {
         if (height > 0) {
           moveCursor(output, 0, -height);
@@ -105,15 +110,15 @@ export function createPrompter(
         }
         const selected = choices[index];
         const lines = [
-          ...wrap(text).map((line) => question(line)),
+          ...wrap(text, '? ').map((line) => style('bold', line)),
           ...wrap('Up/down: move  Enter: choose').map((line) =>
             style('dim', line),
           ),
-          ...choices.map((choice, position) => {
-            const line = fit(
-              `${position === index ? '❯' : ' '} ${choice.label}`,
-            );
-            return position === index ? style('cyan', line) : line;
+          ...choices.flatMap((choice, position) => {
+            const lines = wrap(choice.label, position === index ? '❯ ' : '  ');
+            return position === index
+              ? lines.map((line) => style('cyan', line))
+              : lines;
           }),
           ...(selected?.description
             ? wrap(selected.description).map((line) => style('dim', line))
@@ -182,8 +187,9 @@ export function createPrompter(
       }
       output.write(`${question(text)}\n`);
       choices.forEach((choice, index) => {
-        output.write(`  ${index + 1}) ${choice.label}\n`);
-        if (choice.description) output.write(`     ${choice.description}\n`);
+        output.write(wrap(choice.label, `  ${index + 1}) `).join('\n') + '\n');
+        if (choice.description)
+          output.write(wrap(choice.description, '     ').join('\n') + '\n');
       });
       for (;;) {
         const answer = await ask(`Choose 1-${choices.length}: `);

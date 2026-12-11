@@ -8,10 +8,12 @@ import {
 import path from 'node:path';
 import { PassThrough } from 'node:stream';
 import { pathToFileURL } from 'node:url';
+import { stripVTControlCharacters } from 'node:util';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { checkNodeVersion, main } from '../src/main.ts';
+import { createPrompter } from '../src/prompt.ts';
 import {
   captureIo,
   createFixtureStarter,
@@ -21,6 +23,29 @@ import {
   removeDir,
   testEnv,
 } from './support/fixture.ts';
+
+it('wraps a long choice without overflowing narrow terminal rows', async () => {
+  const input = Object.assign(new PassThrough(), {
+    isTTY: true,
+    setRawMode: () => undefined,
+  });
+  const output = Object.assign(new PassThrough(), { isTTY: true, columns: 42 });
+  let rendered = '';
+  output.on('data', (chunk: Buffer) => {
+    rendered += chunk.toString();
+  });
+  const prompter = createPrompter(input, output);
+  const label = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+  const pick = prompter.choose('A question that fills the available space', [
+    { label, value: 1 },
+  ]);
+  input.write('\r');
+  expect(await pick).toBe(1);
+  const plain = stripVTControlCharacters(rendered);
+  expect(plain).toContain('❯ ' + label.slice(0, 39) + '\n  ' + label.slice(39));
+  expect(plain).toContain('? A question that fills the available\n');
+  prompter.close();
+});
 
 describe('create-tamson-app', () => {
   let root: string;
@@ -131,6 +156,8 @@ describe('create-tamson-app', () => {
     expect(result.out.match(/Acme is ready\./g)).toHaveLength(1);
     expect(result.out).toContain('cd acme');
     expect(result.out).toContain('npm run start:dev');
+    expect(result.out).toContain('Next steps\n  cd acme\n  npm run start:dev');
+    expect(result.out.match(/^Next steps$/gm)).toHaveLength(1);
     expect(result.out).not.toContain('Created acme from');
     expect(result.out).not.toContain('\u001b');
   });

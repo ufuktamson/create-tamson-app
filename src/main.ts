@@ -226,15 +226,23 @@ export async function main(io: Io): Promise<number> {
         'the starter source, then its initialization (git log)',
       );
     }
+    const steps =
+      result.summary?.steps ??
+      '  See the generated README.md for startup commands.';
+    let cd = '';
     if (shown !== '.') {
       const safe = /^(?!-)[-\w./]+$/.test(shown)
         ? shown
         : `-- '${shown.replaceAll("'", "'\\''")}'`;
-      reporter.line(`  cd ${safe}`);
+      cd = '  cd ' + safe + '\n';
     }
+    const heading = /^Next steps$/m;
     reporter.line(
-      result.summary?.steps ??
-        '  See the generated README.md for startup commands.',
+      heading.test(steps)
+        ? steps.replace(heading, () =>
+            cd ? 'Next steps\n' + cd.trimEnd() : 'Next steps',
+          )
+        : 'Next steps\n' + cd + steps,
     );
     return 0;
   } catch (error) {
