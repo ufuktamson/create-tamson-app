@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -48,8 +49,8 @@ jobs:
       - run: npm audit signatures
 
   # Generates every starter in both profiles on Linux and macOS (ROADMAP Phase 6 exit).
-  # While the starter repositories are private, the STARTERS_READ_TOKEN secret must hold a
-  # fine-grained token with read-only Contents access to them; it is used only by checkout.
+  # The starter repositories are public, so checkout reads them with the workflow's
+  # read-only token.
   generate:
     name: generate (${{ matrix.starter }}, ${{ matrix.os }})
     needs: checks
@@ -77,7 +78,6 @@ jobs:
           repository: ufuktamson/${{ matrix.starter }}-starter
           ref: ${{ env.STARTER_REF }}
           path: starters/${{ matrix.starter }}-starter
-          token: ${{ secrets.STARTERS_READ_TOKEN }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
