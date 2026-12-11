@@ -89,16 +89,49 @@ Generating real projects found defects that the starters' CI could not, because 
 | Next.js | The two new repository-wide script tests used `git ls-files`, which fails in the initializer's staging copy          | They walk the file system (`a7e8c18`)                                                             |
 | NestJS  | `users` and `auth` without `rbac` failed Knip: `UserSummaryDto` was still exported                                   | `@module rbac` marker on that re-export (`538fc39`); the check passes without `users` (`ec5073e`) |
 
+The module selections section below lists the defects found by the module matrix.
+
 Each time, the CLI removed the incomplete project and exited with 1. The initializer's output named the failing step.
+
+## Module selections (B6-1)
+
+Each starter now has a setup-only `npm run check:modules`. It enumerates every selection that satisfies `dependsOn` and stages each one with the initializer's own `stageProject`. It links the checkout's `node_modules` (nothing is installed), then runs the gates that module removal can break. Starter CI runs it after `npm run validate`; that is not yet verified on hosted runners. macOS 27.0.1 arm64, 10 CPUs, Node.js 26.15.0:
+
+| Starter      | Selections                       | Gates per selection                                                                                       | Before            | After    | Time (jobs)                     |
+| ------------ | -------------------------------- | --------------------------------------------------------------------------------------------------------- | ----------------- | -------- | ------------------------------- |
+| NestJS       | 24                               | Prisma generate, Prettier, lint, typecheck, Knip, `prisma validate`, unit tests, residue                  | 7 of 24           | 24 of 24 | 88 s (4)                        |
+| Next.js      | 64 (32 module subsets × Turkish) | Prettier, lint, typecheck, Knip, script tests, identity and locale checks, residue; `--tests` adds Vitest | 48 of 64 or fewer | 64 of 64 | 287 s (4); 398 s with `--tests` |
+| React Native | 2                                | Prettier, lint, typecheck, Knip, script tests, residue; `--tests` adds Jest                               | 2 of 2            | 2 of 2   | 49 s with `--tests` (2)         |
+
+Defects found by the matrix and fixed (the matrix runs before and after are the failing-first evidence):
+
+| Starter | Selections affected             | Defect                                                                                                         | Fix                                                                                                                 |
+| ------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| NestJS  | `redis` without `queue` (8)     | Knip: `redisConfig` and `RedisConfig` re-exported, only `queue` imports them                                   | `@module queue` on that re-export (`1ec5024`)                                                                       |
+| NestJS  | `users` without `auth` (6)      | Knip: `UsersService`, `normalizeEmail` and the password limits re-exported, only `auth` and `rbac` import them | `@module auth` on those re-exports (`rbac` requires `auth`); `normalizeEmail` exported by a tagged line (`1ec5024`) |
+| NestJS  | `telemetry` without `redis` (4) | Residue: telemetry code and docs named `ioredis`                                                               | Tagged `@module redis` or reworded (`1ec5024`)                                                                      |
+| Next.js | `query` without `auth` (16)     | Residue: a query-provider comment named `AccountBoundary`                                                      | The sentence is its own line tagged `@module auth` (`ae5bb53`)                                                      |
+| Next.js | Turkish kept (32; see notes)    | The script test from `d9ed193` simulated removing Turkish on a copy whose kept markers were already stripped   | It applies only while `@locale tr` markers exist; a removed locale stays covered by the residue check (`ae5bb53`)   |
+
+Notes on the "before" counts. NestJS: the first matrix run passed 3 of 24, because its filter also flagged the baseline migration and `allowScripts`, which steps 4 and 5 rewrite. After the filter was corrected, the 17 selections in the table above still failed, overlapping where a selection has two defects. Next.js: after the locale test was fixed, 48 of 64 passed. Before that fix, the full selection with Turkish failed the script tests; the same cause applies to every selection that keeps Turkish, but those were not run separately.
+
+No Knip configuration changed in any starter: every export flagged in a custom selection had consumers only in one optional module (or in a module that requires it), so a module marker expresses it exactly. Invalid selections are rejected at step 1 with the fix, for example `Module "auth" requires "users": keep "users" too, or remove "auth"`, and unknown and repeated names are rejected too.
+
+Real generations through the CLI (`--ref main`, `--config` the starter's `.github/ci/init-minimal.json`, `--modules`, `--yes`) of the selections the fixes affect, each checked for the completion marker, two commits and a clean tree, then removed:
+
+| Starter      | Commit    | Selection                                    | Result                                         |
+| ------------ | --------- | -------------------------------------------- | ---------------------------------------------- |
+| NestJS       | `1ec5024` | `users,auth,rbac,redis,telemetry` (no queue) | PASS, 74 s                                     |
+| NestJS       | `1ec5024` | `users,auth,rbac,telemetry` (no redis)       | PASS, 71 s                                     |
+| NestJS       | `1ec5024` | `users,redis,queue,telemetry` (no auth)      | PASS, 73 s                                     |
+| NestJS       | `1ec5024` | `auth,rbac` (invalid)                        | Exit 1 at step 1 with the fix; project removed |
+| Next.js      | `ae5bb53` | `query`, English only                        | PASS, 50 s                                     |
+| Next.js      | `ae5bb53` | All modules, `--set 'locales=["en","tr"]'`   | PASS, 55 s                                     |
+| React Native | `1b51b0b` | Minimal (refactored staging)                 | PASS, 83 s                                     |
+
+The three NestJS runs ran in parallel, as did the two Next.js runs. `fe948df` later added the unit tests to the NestJS matrix only.
 
 ## Open
 
-- **Custom NestJS module selections (B6-1).** Three generated selections fail the starter's staged checks:
-  - Without `queue`: Knip reports `redisConfig` and `RedisConfig`.
-  - Without `redis` and `queue`: the residue check finds `ioredis` in telemetry code and docs.
-  - Without `auth` and `rbac`: Knip reports `UsersService`, `UserSummaryDto` and `normalizeEmail`.
-
-  Some exports are needed by either of two modules, which single-module markers cannot express. A general fix needs an owner decision on how Knip treats module public APIs. Custom Next.js selections other than the one above are unverified.
-
-- **Hosted CI.** `.github/workflows/ci.yml` passes actionlint 1.7.12 but has not run on GitHub-hosted runners. Its generation matrix needs a `STARTERS_READ_TOKEN` secret while the starters are private.
+- **Hosted CI.** `.github/workflows/ci.yml` passes actionlint 1.7.12 but has not run on GitHub-hosted runners. The starters' new `check:modules` steps have not run there either; on this 10-CPU machine they take 88 s (NestJS), about 5 minutes (Next.js) and under a minute (React Native), and hosted runners have fewer cores. The owner reported on 2026-12-11 that the account's GitHub Actions minutes are used up. Its generation matrix needs a `STARTERS_READ_TOKEN` secret while the starters are private.
 - **Release tags.** Selecting the latest release is verified only with fixture repositories until the starters publish tags.

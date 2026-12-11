@@ -99,7 +99,8 @@ Each starter defines and validates its own inputs. The common ones are `packageN
 
 ### Known limitations
 
-- Starter CI verifies the full and minimal profiles. Of the custom module selections generated so far, NestJS with only `users` and `auth` passes. NestJS without `queue`, without `redis`, or without `auth` and `rbac` fails the starter's staged checks. The CLI then removes the project, so nothing is left half-generated. Other custom selections are unverified. See engineering-standards `PROGRESS.md` (B6-1).
+- Every valid module selection passes each starter's `npm run check:modules`: 24 for NestJS, 64 for Next.js (with and without Turkish) and 2 for React Native. That matrix stages each selection and runs the static gates, the script tests and the residue check. It does not install dependencies or regenerate migrations and native projects. Those steps ran end to end only for the full and minimal profiles and the custom selections listed in [docs/verification.md](docs/verification.md#module-selections-b6-1).
+- A selection that drops a module's dependency (for example NestJS `auth` without `users`) is rejected at the starter's step 1. The message names the fix, and the CLI removes the project.
 - Windows is not supported.
 
 ## What happens on failure
