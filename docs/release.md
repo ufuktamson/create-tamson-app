@@ -12,9 +12,10 @@ dependencies. The repository funding link is configured for `ufuktamson` through
    Verify the npm owner account, its ability to claim the name, and account-level 2FA.
 2. Close the ecosystem release gates, including G-NX1, current React Native native verification
    and hosted CI for the starters and CLI. Complete the separately authorized public starter
-   releases. Each default source must be readable without credentials and have a compatible,
-   stable `vMAJOR.MINOR.PATCH` tag. Exercise the packaged CLI with no `--source` or `--ref` against
-   all three sources. Phase 6 tested stable-tag resolution with fixtures and project generation
+   releases. Each default source, including the full-stack starter, must be readable without
+   credentials and have a compatible, stable `vMAJOR.MINOR.PATCH` tag. The full-stack release
+   must pin reachable app commits. Exercise the packaged CLI with no `--source` or `--ref`
+   against all four sources. Phase 6 tested stable-tag resolution with fixtures and generation
    with explicit refs.
 3. After the owner's explicit approval, prepare the public CLI repository and a manual,
    protected GitHub-hosted release workflow. Check out the reviewed release commit with credentials

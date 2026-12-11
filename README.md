@@ -107,10 +107,10 @@ Each starter defines and validates its own inputs. The common ones are `packageN
 | `nestjs`       | `databaseName`, `problemTypeBaseUrl`                                         | `.github/ci/init-minimal.json`  |
 | `fullstack`    | `domain`, `siteUrl`, `locales`, `problemTypeBaseUrl`, `api`, `web`, `mobile` | `.github/ci/init-minimal.json`  |
 
-`fullstack` composes the three starters at the commits its `stack.json` pins and runs each one's own initializer, so it takes about four minutes. While the starter repositories are private, set `TAMSON_STARTERS_SOURCE` to a folder of local clones of them:
+`fullstack` composes the three starters at the commits its `stack.json` pins and runs each one's own initializer. From the local CLI checkout, with the full-stack and app starter repositories checked out alongside it, build the CLI with the Quick Start commands and run:
 
 ```sh
-TAMSON_STARTERS_SOURCE=.. create-tamson-app acme-field -s fullstack --source ../fullstack-starter --ref main \
+TAMSON_STARTERS_SOURCE=.. node dist/cli.js acme-field -s fullstack --source ../fullstack-starter --ref main \
   --profile recommended --set displayName="Acme Field" --set description="Field service for Acme." \
   --set copyrightHolder="Acme Ltd" --set domain=acme.com
 ```
