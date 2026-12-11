@@ -161,6 +161,7 @@ describe('starter registry and manifest', () => {
       'react-native',
       'nextjs',
       'nestjs',
+      'fullstack',
     ]);
     expect(findStarter('nextjs-starter')?.id).toBe('nextjs');
     expect(findStarter('rails')).toBeUndefined();

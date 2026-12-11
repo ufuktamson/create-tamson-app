@@ -186,3 +186,10 @@ The failed migration was refused authentication; nothing in the other container 
 
 - **Hosted CI.** `.github/workflows/ci.yml` passes actionlint 1.7.12 but has not run on GitHub-hosted runners. The starters' new `check:modules` steps have not run there either; on this 10-CPU machine they take 88 s (NestJS), about 5 minutes (Next.js) and under a minute (React Native), and hosted runners have fewer cores. The owner reported on 2026-12-11 that the account's GitHub Actions minutes are used up. Its generation matrix needs a `STARTERS_READ_TOKEN` secret while the starters are private.
 - **Release tags.** Selecting the latest release is verified only with fixture repositories until the starters publish tags.
+
+## Full-stack starter (2026-12-11)
+
+`fullstack` is a registry entry; no code path changed. `npm run validate`: 80 tests passed. Four
+full-stack generations through the CLI passed: recommended interactively in a real terminal,
+recommended with `--profile` and `--set`, minimal with a config file, and custom. A dry run of the
+minimal config created nothing. Evidence: fullstack-starter `docs/verification.md`.

@@ -1,7 +1,7 @@
 /**
  * The starters this CLI can generate. Each entry names a repository whose own
  * `npm run init` owns every project-specific change (engineering-standards ADR-0011), so adding
- * a starter, such as the Phase 8 full-stack starter, means adding an entry here, not code.
+ * a starter, such as the full-stack starter, means adding an entry here, not code.
  */
 export interface StarterDefinition {
   /** Short name used with --starter. */
@@ -33,6 +33,13 @@ export const STARTERS: readonly StarterDefinition[] = [
     title: 'API (NestJS)',
     summary:
       'A REST API on PostgreSQL that the web and mobile apps can sign in to.',
+  },
+  {
+    id: 'fullstack',
+    repository: 'fullstack-starter',
+    title: 'Full stack (API, web app and mobile app)',
+    summary:
+      'All three in one repository, sharing sign-in, with ports, secrets and API addresses set up.',
   },
 ];
 

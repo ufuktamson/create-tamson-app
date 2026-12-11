@@ -82,7 +82,7 @@ describe('helpText', () => {
   it('lists every starter and the version', () => {
     const text = helpText('9.9.9');
     expect(text).toContain('create-tamson-app 9.9.9');
-    for (const id of ['react-native', 'nextjs', 'nestjs']) {
+    for (const id of ['react-native', 'nextjs', 'nestjs', 'fullstack']) {
       expect(text).toContain(`  ${id} `);
     }
   });

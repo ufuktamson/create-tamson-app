@@ -47,7 +47,7 @@ When it finishes, the project has a local environment file with generated develo
 ```text
 create-tamson-app [directory] [options]
 
-  -s, --starter <id>       react-native, nextjs or nestjs (a repository name also works)
+  -s, --starter <id>       react-native, nextjs, nestjs or fullstack (a repository name also works)
   -r, --ref <ref>          Release tag; default: the latest vMAJOR.MINOR.PATCH tag.
                            A branch or commit is accepted when chosen explicitly
       --source <location>  A local clone or a Git URL; default: github.com/ufuktamson/<repository>
@@ -100,11 +100,20 @@ Once release tags exist, `--source` and `--ref` can be left out: `create-tamson-
 
 Each starter defines and validates its own inputs. The common ones are `packageName`, `displayName`, `description`, `copyrightHolder` and `modules`. When something is missing or invalid, the starter's step 1 lists every problem. Its `docs/initialization.md` is the full reference.
 
-| Starter        | Additional inputs                                                       | Example config (in the starter) |
-| -------------- | ----------------------------------------------------------------------- | ------------------------------- |
-| `react-native` | `name`, `slug`, `scheme`, `iosBundleIdentifier`, `androidApplicationId` | `.github/ci/init-minimal.json`  |
-| `nextjs`       | `siteUrl`, `locales`, `cookiePrefix`                                    | `.github/ci/init-minimal.json`  |
-| `nestjs`       | `databaseName`, `problemTypeBaseUrl`                                    | `.github/ci/init-minimal.json`  |
+| Starter        | Additional inputs                                                            | Example config (in the starter) |
+| -------------- | ---------------------------------------------------------------------------- | ------------------------------- |
+| `react-native` | `name`, `slug`, `scheme`, `iosBundleIdentifier`, `androidApplicationId`      | `.github/ci/init-minimal.json`  |
+| `nextjs`       | `siteUrl`, `locales`, `cookiePrefix`                                         | `.github/ci/init-minimal.json`  |
+| `nestjs`       | `databaseName`, `problemTypeBaseUrl`                                         | `.github/ci/init-minimal.json`  |
+| `fullstack`    | `domain`, `siteUrl`, `locales`, `problemTypeBaseUrl`, `api`, `web`, `mobile` | `.github/ci/init-minimal.json`  |
+
+`fullstack` composes the three starters at the commits its `stack.json` pins and runs each one's own initializer, so it takes about four minutes. While the starter repositories are private, set `TAMSON_STARTERS_SOURCE` to a folder of local clones of them:
+
+```sh
+TAMSON_STARTERS_SOURCE=.. create-tamson-app acme-field -s fullstack --source ../fullstack-starter --ref main \
+  --profile recommended --set displayName="Acme Field" --set description="Field service for Acme." \
+  --set copyrightHolder="Acme Ltd" --set domain=acme.com
+```
 
 ```json
 {

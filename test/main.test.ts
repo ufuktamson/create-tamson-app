@@ -165,7 +165,7 @@ describe('create-tamson-app', () => {
     });
     io.stdout.on('data', (chunk: Buffer) => {
       const text = chunk.toString();
-      if (text.includes('Choose 1-3')) answers.write('3\n');
+      if (text.includes('Choose 1-4')) answers.write('3\n');
       if (text.includes('Project folder name')) answers.write('\n');
     });
     expect(await main(io)).toBe(0);
@@ -280,7 +280,7 @@ describe('create-tamson-app', () => {
     [['-s', 'nestjs'], 'A project directory is required'],
     [
       ['acme', '-s', 'rails'],
-      'Unknown starter "rails"; use react-native, nextjs, nestjs.',
+      'Unknown starter "rails"; use react-native, nextjs, nestjs, fullstack.',
     ],
     [['acme', '-s', 'nestjs', '--ref=-x'], 'Invalid --ref "-x".'],
     [['acme', '-s', 'nestjs', '--set', 'oops'], 'Invalid --set "oops".'],
