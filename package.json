@@ -5,13 +5,47 @@
   "description": "Creates a project from a versioned Tamson starter (React Native, Next.js or NestJS) and initializes it with the starter's own initializer.",
   "license": "MIT",
   "author": "Niyazi Ufuk Tamson",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ufuktamson/create-tamson-app.git"
+  },
+  "homepage": "https://github.com/ufuktamson/create-tamson-app#readme",
+  "bugs": {
+    "url": "https://github.com/ufuktamson/create-tamson-app/issues"
+  },
+  "keywords": [
+    "cli",
+    "starter-kit",
+    "scaffolding",
+    "react-native",
+    "expo",
+    "nextjs",
+    "nestjs"
+  ],
   "type": "module",
   "bin": {
     "create-tamson-app": "dist/cli.js"
   },
   "files": [
-    "dist"
+    "dist/args.js",
+    "dist/cli.js",
+    "dist/destination.js",
+    "dist/errors.js",
+    "dist/generate.js",
+    "dist/git.js",
+    "dist/init-config.js",
+    "dist/main.js",
+    "dist/output.js",
+    "dist/process.js",
+    "dist/prompt.js",
+    "dist/source.js",
+    "dist/starter-manifest.js",
+    "dist/starters.js"
   ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "engines": {
     "node": ">=26.15.0 <27"
   },

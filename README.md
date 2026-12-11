@@ -8,9 +8,9 @@ The CLI makes no project-specific changes itself. It does three things:
 2. Records them as the project's first commit.
 3. Runs the starter's `npm run init`, which validates the inputs, removes unselected modules, installs dependencies and runs the project's quality gates in a staging copy before anything is applied.
 
-On success it commits the result. If anything fails before that, it removes everything it created. See the [architecture](docs/architecture.md) and [engineering-standards ADR-0011](https://github.com/ufuktamson/engineering-standards/blob/main/docs/adr/0011-project-generation-and-initialization.md).
+On success it commits the result. If anything fails before that, it removes everything it created. See the [architecture](https://github.com/ufuktamson/create-tamson-app/blob/main/docs/architecture.md) and [engineering-standards ADR-0011](https://github.com/ufuktamson/engineering-standards/blob/main/docs/adr/0011-project-generation-and-initialization.md).
 
-> **Not published yet.** npm publication is Phase 7, so `npm create tamson-app` does not work yet. `package.json` stays `"private": true` until then. Run the CLI from a clone, as shown below.
+> **Private preview.** Use the clone instructions below. The npm package is intentionally blocked from publication until the owner authorizes a release. See the [release procedure](https://github.com/ufuktamson/create-tamson-app/blob/main/docs/release.md).
 
 ## Requirements
 
@@ -28,6 +28,15 @@ node dist/cli.js --ref main               # interactive private preview: choose 
 ```
 
 The private starters have no release tags yet. Use `--ref main` for this preview. Once stable starter tags exist, omit `--ref` to use the latest stable release.
+
+### After the public npm release
+
+```sh
+npm create tamson-app@0.1.0
+npm create tamson-app@0.1.0 -- my-app --starter nextjs
+```
+
+The first command prompts for the starter and destination. The second supplies those choices and prompts for the remaining initialization inputs.
 
 Interactive runs use arrow-key menus. After you choose the starter and the folder, the starter asks for a name, a short description, the copyright holder (the legal owner; there is no default) and a feature profile: **Recommended**, **Full**, **Minimal** or **Custom**. Package names, slugs, URL schemes, database names and cookie prefixes are derived from the name; review them under "Technical settings" or accept them. The starter then shows its plan and asks for confirmation.
 
@@ -60,7 +69,7 @@ Without a terminal, or when `--config`, `--set`, `--profile` or `--modules` is g
 
 ### Examples
 
-These are the forms used in the recorded runs ([docs/verification.md](docs/verification.md)), which used each starter's `.github/ci/init-minimal.json` as the config file. No release tag exists yet, so they pass `--ref main`.
+These are the forms used in the [recorded runs](https://github.com/ufuktamson/create-tamson-app/blob/main/docs/verification.md), which used each starter's `.github/ci/init-minimal.json` as the config file. No release tag exists yet, so they pass `--ref main`.
 
 ```sh
 # NestJS API, minimal profile, from a local clone
@@ -109,7 +118,7 @@ Each starter defines and validates its own inputs. The common ones are `packageN
 
 ### Known limitations
 
-- Every valid module selection passes each starter's `npm run check:modules`: 24 for NestJS, 64 for Next.js (with and without Turkish) and 2 for React Native. That matrix stages each selection and runs the static gates, the script tests and the residue check. It does not install dependencies or regenerate migrations and native projects. Those steps ran end to end only for the full and minimal profiles and the custom selections listed in [docs/verification.md](docs/verification.md#module-selections-b6-1).
+- Every valid module selection passes each starter's `npm run check:modules`: 24 for NestJS, 64 for Next.js (with and without Turkish) and 2 for React Native. That matrix stages each selection and runs the static gates, the script tests and the residue check. It does not install dependencies or regenerate migrations and native projects. Those steps ran end to end only for the full and minimal profiles and the [recorded custom selections](https://github.com/ufuktamson/create-tamson-app/blob/main/docs/verification.md#module-selections-b6-1).
 - A selection that drops a module's dependency (for example NestJS `auth` without `users`) is rejected at the starter's step 1. The message names the fix, and the CLI removes the project.
 - Windows is not supported.
 
@@ -132,7 +141,7 @@ The initializer's own output names the failing step and its cause.
 | `npm run validate` | Format, lint (zero warnings), typecheck, Knip, build, Vitest with coverage (80%) |
 | `npm run dev`      | Runs the CLI from source (`node src/cli.ts`)                                     |
 
-Agent and contributor rules: [AGENTS.md](AGENTS.md). Dependencies: [docs/dependencies.md](docs/dependencies.md). Decisions: [docs/adr/](docs/adr/README.md).
+[Agent and contributor rules](https://github.com/ufuktamson/create-tamson-app/blob/main/AGENTS.md) · [Dependencies](https://github.com/ufuktamson/create-tamson-app/blob/main/docs/dependencies.md) · [Decisions](https://github.com/ufuktamson/create-tamson-app/blob/main/docs/adr/README.md)
 
 ## License
 
