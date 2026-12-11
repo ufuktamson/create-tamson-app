@@ -1,6 +1,100 @@
 # create-tamson-app
 
-Creates a project from a versioned Tamson starter (React Native, Next.js or NestJS) and initializes it with that starter's own initializer.
+> **Built for developers. Engineered for AI agents.**
+> Stop rebuilding foundations. Start building products.
+
+The interactive command for [Tamson Starter Kits](https://ufuktamson.github.io/tamson-starter-kits/). It creates a mobile app, a web app, a
+REST API, or all three together from a versioned starter, keeps only the features you choose,
+and hands you a project that has already passed its own checks.
+
+> **Private preview.** The package is **not on npm yet**: `npm create tamson-app` does not work
+> until the owner authorizes a release. Use the [private preview](#quick-start) from a clone of
+> this repository. The npm package is intentionally blocked from publication; see the
+> [release procedure](https://github.com/ufuktamson/create-tamson-app/blob/main/docs/release.md).
+
+## Why use it
+
+- **Start from code that runs.** Each starter has its own tests, documentation and pinned,
+  compatible versions. Setup runs the project's quality gates before anything is applied.
+- **Keep only what you choose.** Unselected modules are removed with their code, packages,
+  environment variables, docs and tests.
+- **Safe by default.** Setup works in a staging copy and cleans up after a failure. Git uses your
+  own credentials; the CLI never asks for, stores or prints a token.
+- **Ready for coding agents.** Every generated project includes an `AGENTS.md` contract that
+  tells any agent what to read, which commands prove a change and when to stop and ask.
+- **Small and independent.** No runtime dependencies, no accounts and no hosted services.
+
+## Starters
+
+| `--starter`    | Creates                                                    | Starter repository                                                         |
+| -------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `react-native` | A mobile app: Expo SDK 58, React Native 0.88               | [react-native-starter](https://github.com/ufuktamson/react-native-starter) |
+| `nextjs`       | A web app: Next.js 16 App Router, React 19                 | [nextjs-starter](https://github.com/ufuktamson/nextjs-starter)             |
+| `nestjs`       | A REST API: NestJS 12, PostgreSQL 18, Prisma 7             | [nestjs-starter](https://github.com/ufuktamson/nestjs-starter)             |
+| `fullstack`    | API, web and mobile in one repository, sharing one sign-in | [fullstack-starter](https://github.com/ufuktamson/fullstack-starter)       |
+
+## The interactive experience
+
+Arrow-key menus explain each choice in plain words. A session for an API looks like this (output
+shortened):
+
+```text
+Tamson Starter Kits
+Start with working code. Learn what powers it.
+
+✔ What do you want to create? API (NestJS)
+? Project folder name (created in the current directory) (my-nestjs-app): acme-api
+
+[1/3] Get the starter
+[2/3] Set up your project
+? Project name: Acme Inventory API
+? One-sentence description: Inventory service for Acme warehouses.
+? Who owns this code?: Acme Ltd
+✔ Which features do you want? Recommended
+✔ Advanced settings Use development defaults
+
+Review your project
+  Name: Acme Inventory API
+  Code owner (in the license): Acme Ltd
+  Profile: recommended
+  Features:
+    - User accounts
+    - Account sign-in
+    - User and administrator permissions
+    - Request tracing (OpenTelemetry)
+  Services: PostgreSQL
+✔ Create the project with this plan? Yes
+  [1/3] Prepare project files
+  [2/3] Install dependencies and verify the project
+  [3/3] Save the verified project
+[3/3] Save your project
+
+✔ Acme Inventory API is ready (recommended profile).
+Next steps
+  cd acme-api
+  nvm use
+  docker compose up -d postgres
+  npm run db:migrate
+  npm run start:dev
+```
+
+## Feature profiles and modules
+
+| Profile     | Keeps                               |
+| ----------- | ----------------------------------- |
+| Recommended | The starter's suggested modules (★) |
+| Full        | Every optional module               |
+| Minimal     | No optional modules, only the core  |
+| Custom      | The modules you pick from a list    |
+
+| Starter      | Optional modules                                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------------------------------- |
+| React Native | `auth` ★                                                                                                            |
+| Next.js      | `auth` ★, `query` ★, `state` ★, `uploads`, `telemetry` ★                                                            |
+| NestJS       | `users` ★, `auth` ★ (needs `users`), `rbac` ★ (needs `auth`), `redis`, `queue` (needs `redis`), `telemetry` ★       |
+| Full stack   | `auth` ★, `rbac` ★ (needs `auth`), `redis`, `queue` (needs `redis`), `telemetry` ★, `query` ★, `state` ★, `uploads` |
+
+## How it works
 
 The CLI makes no project-specific changes itself. It does three things:
 
@@ -9,8 +103,6 @@ The CLI makes no project-specific changes itself. It does three things:
 3. Runs the starter's `npm run init`, which validates the inputs, removes unselected modules, installs dependencies and runs the project's quality gates in a staging copy before anything is applied.
 
 On success it commits the result. If anything fails before that, it removes everything it created. See the [architecture](https://github.com/ufuktamson/create-tamson-app/blob/main/docs/architecture.md) and [engineering-standards ADR-0011](https://github.com/ufuktamson/engineering-standards/blob/main/docs/adr/0011-project-generation-and-initialization.md).
-
-> **Private preview.** Use the clone instructions below. The npm package is intentionally blocked from publication until the owner authorizes a release. See the [release procedure](https://github.com/ufuktamson/create-tamson-app/blob/main/docs/release.md).
 
 ## Requirements
 
@@ -154,6 +246,18 @@ The initializer's own output names the failing step and its cause.
 | `npm run dev`      | Runs the CLI from source (`node src/cli.ts`)                                     |
 
 [Agent and contributor rules](https://github.com/ufuktamson/create-tamson-app/blob/main/AGENTS.md) · [Dependencies](https://github.com/ufuktamson/create-tamson-app/blob/main/docs/dependencies.md) · [Decisions](https://github.com/ufuktamson/create-tamson-app/blob/main/docs/adr/README.md)
+
+## Documentation
+
+- [Getting Started](https://ufuktamson.github.io/tamson-starter-kits/docs/getting-started.html): install, create and run a first project
+- [CLI Guide](https://ufuktamson.github.io/tamson-starter-kits/docs/cli.html): every option, the interactive flow and exit codes
+- [AI-Assisted Development](https://ufuktamson.github.io/tamson-starter-kits/docs/ai-assisted-development.html): working with coding agents in a generated project
+- [Troubleshooting](https://ufuktamson.github.io/tamson-starter-kits/docs/troubleshooting.html): common setup problems and their fixes
+
+## Sponsor
+
+Tamson Starter Kits is free and MIT licensed. You can support its maintenance through
+[GitHub Sponsors](https://github.com/sponsors/ufuktamson).
 
 ## License
 
