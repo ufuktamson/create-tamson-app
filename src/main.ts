@@ -45,17 +45,14 @@ const MINIMUM_NODE = [26, 15] as const;
 
 export function checkNodeVersion(version: string): void {
   const [major = 0, minor = 0] = version.split('.').map(Number);
-  if (
-    major < MINIMUM_NODE[0] ||
-    (major === MINIMUM_NODE[0] && minor < MINIMUM_NODE[1])
-  ) {
+  if (major !== MINIMUM_NODE[0] || minor < MINIMUM_NODE[1]) {
     throw new CliError(
-      `Node.js ${MINIMUM_NODE.join('.')} or newer is required (found ${version}).`,
+      `Node.js >=${MINIMUM_NODE.join('.')}.0 <27 is required (found ${version}).`,
       {
         hint:
           'The starters target the Node.js 26 line. With nvm: "nvm install 26 && nvm use 26"; ' +
           'with fnm: "fnm use --install-if-missing 26"; with Volta: "volta install node@26". ' +
-          'Then run create-tamson-app again. Generated projects pin the exact version in .nvmrc.',
+          'Then run create-tamson-app again. Check the generated project’s package.json for its engine range.',
       },
     );
   }

@@ -359,21 +359,24 @@ describe('create-tamson-app', () => {
 });
 
 describe('checkNodeVersion', () => {
-  it('accepts Node.js 26.15 and newer', () => {
+  it('accepts Node.js 26 at or above the engine floor', () => {
     expect(() => {
       checkNodeVersion('26.15.0');
     }).not.toThrow();
     expect(() => {
-      checkNodeVersion('27.1.0');
+      checkNodeVersion('26.16.0');
     }).not.toThrow();
   });
 
-  it('rejects older versions', () => {
+  it('rejects versions outside the engine range', () => {
     expect(() => {
       checkNodeVersion('26.13.1');
-    }).toThrow('Node.js 26.15 or newer is required (found 26.13.1).');
+    }).toThrow('Node.js >=26.15.0 <27 is required (found 26.13.1).');
     expect(() => {
       checkNodeVersion('24.9.0');
     }).toThrow('(found 24.9.0)');
+    expect(() => {
+      checkNodeVersion('27.1.0');
+    }).toThrow('(found 27.1.0)');
   });
 });

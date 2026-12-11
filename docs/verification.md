@@ -166,6 +166,13 @@ Defects found by these runs, each fixed with a test that failed first:
 
 The failed migration was refused authentication; nothing in the other container was changed. Observed, not changed: in `next dev` only, the browser console shows CSP reports for the development overlay's inline styles and React's warning about the theme script. The production build's Playwright suite, which fails on console errors, is unaffected.
 
+### Final review remediation (2026-12-11)
+
+- Local CLI main and source tests passed (44). The private Quick Start uses `--ref main`. The default stable-tag selection remains covered by source fixtures.
+- React Native passed eight setup checks, three targeted initializer checks, twelve auth config tests, and TypeScript. Next.js passed seven targeted setup checks, three targeted initializer checks and eleven CSP/security tests. NestJS passed the targeted initializer metadata check. Both client setup commands rejected synthetic credential-bearing URLs and invalid ports without echoing the URL or creating an env file.
+- A Chrome smoke run against `next dev` reproduced the inline-style CSP violation before the fix. Afterwards it passed dark-theme selection and locale navigation without the overlay CSP report. Local-stub sign-in and sign-out passed. React still reported “Encountered a script tag while rendering React component” on client navigation after sign-in. `next-themes` 0.4.6 inserts that inline bootstrap to apply the theme before hydration. Its nonce, pre-hydration behavior and production CSP were retained. [Upstream issue](https://github.com/pacocoursey/next-themes/issues/387).
+- The recorded module-matrix and fresh-generation evidence above was reused. Native builds, device checks, production Playwright and hosted CI were not repeated for this remediation.
+
 ## Open
 
 - **Hosted CI.** `.github/workflows/ci.yml` passes actionlint 1.7.12 but has not run on GitHub-hosted runners. The starters' new `check:modules` steps have not run there either; on this 10-CPU machine they take 88 s (NestJS), about 5 minutes (Next.js) and under a minute (React Native), and hosted runners have fewer cores. The owner reported on 2026-12-11 that the account's GitHub Actions minutes are used up. Its generation matrix needs a `STARTERS_READ_TOKEN` secret while the starters are private.

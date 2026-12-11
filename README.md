@@ -15,7 +15,7 @@ On success it commits the result. If anything fails before that, it removes ever
 ## Requirements
 
 - macOS or Linux.
-- Node.js 26.15 or later (`.nvmrc`), npm 11, Git and `tar` on `PATH`.
+- Node.js 26.15 or later 26.x (`.nvmrc`), npm 11, Git and `tar` on `PATH`.
 - A Git author identity (`git config user.name` and `user.email`).
 - Read access to the starter repository. The repositories are private for now: the CLI uses your own Git credentials and never asks for, stores or prints a token.
 - The starter's own prerequisites for the generated project, as its README lists them. Initialization runs that project's `npm run validate`.
@@ -24,8 +24,10 @@ On success it commits the result. If anything fails before that, it removes ever
 
 ```sh
 npm ci && npm run build
-node dist/cli.js                          # interactive: choose a starter and a directory
+node dist/cli.js --ref main               # interactive private preview: choose a starter and directory
 ```
+
+The private starters have no release tags yet. Use `--ref main` for this preview. Once stable starter tags exist, omit `--ref` to use the latest stable release.
 
 Interactive runs use arrow-key menus. After you choose the starter and the folder, the starter asks for a name, a short description, the copyright holder (the legal owner; there is no default) and a feature profile: **Recommended**, **Full**, **Minimal** or **Custom**. Package names, slugs, URL schemes, database names and cookie prefixes are derived from the name; review them under "Technical settings" or accept them. The starter then shows its plan and asks for confirmation.
 
