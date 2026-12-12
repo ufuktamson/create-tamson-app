@@ -193,3 +193,23 @@ The failed migration was refused authentication; nothing in the other container 
 full-stack generations through the CLI passed: recommended interactively in a real terminal,
 recommended with `--profile` and `--set`, minimal with a config file, and custom. A dry run of the
 minimal config created nothing. Evidence: fullstack-starter `docs/verification.md`.
+
+## Release candidate 0.1.0 (2026-12-12)
+
+- **Hosted CI:** at `b945189`, the push run
+  [48885268892](https://github.com/ufuktamson/create-tamson-app/actions/runs/48885268892) passed: checks, then generation
+  and validation of the minimal and full profiles of the three app starters on `ubuntu-24.04`
+  and `macos-26`, from their `main` branches.
+- **Package:** `"private": true` is removed in the release preparation change. From the tracked
+  files, `npm ci`, `npm run build` and `npm pack` produced `create-tamson-app-0.1.0.tgz`: 17 files
+  (the 14 allowlisted `dist` files, `LICENSE`, `README.md`, `package.json`), 20.7 kB packed and
+  68.2 kB unpacked, no dependencies. `npm publish --dry-run` accepted it for public access to the
+  public registry. Installed offline in a temporary project, `create-tamson-app` resolved to
+  `dist/cli.js` (with a `node` shebang) and printed version `0.1.0` and the help text.
+- **Public sources without credentials:** with an empty home directory, no system Git
+  configuration, no credential helper or token and Git prompts disabled, the installed package
+  passed dry runs of the minimal configs for `react-native`, `nextjs`, `nestjs` and `fullstack`
+  from the default GitHub URLs with `--ref main`. Without `--ref`, it stopped with exit code 1
+  and the expected "has no release tag" message, because no starter is tagged yet.
+- **Not verified:** generation from real release tags (none exist yet), and
+  `npm create tamson-app` from the registry.

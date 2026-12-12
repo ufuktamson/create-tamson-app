@@ -7,9 +7,9 @@ The interactive command for [Tamson Starter Kits](https://ufuktamson.github.io/t
 REST API, or all three together from a versioned starter, keeps only the features you choose,
 and hands you a project that has already passed its own checks.
 
-> **Private preview.** The package is **not on npm yet**: `npm create tamson-app` does not work
-> until the owner authorizes a release. Use the [private preview](#quick-start) from a clone of
-> this repository. The npm package is intentionally blocked from publication; see the
+> **Release status.** `create-tamson-app@0.1.0` is the first release. Until it is published on
+> npm, `npm create tamson-app` does not work: [run the CLI from source](#from-source) instead.
+> The starter repositories are public, so no account or token is needed. See the
 > [release procedure](https://github.com/ufuktamson/create-tamson-app/blob/main/docs/release.md).
 
 ## Why use it
@@ -18,8 +18,9 @@ and hands you a project that has already passed its own checks.
   compatible versions. Setup runs the project's quality gates before anything is applied.
 - **Keep only what you choose.** Unselected modules are removed with their code, packages,
   environment variables, docs and tests.
-- **Safe by default.** Setup works in a staging copy and cleans up after a failure. Git uses your
-  own credentials; the CLI never asks for, stores or prints a token.
+- **Safe by default.** Setup works in a staging copy and cleans up after a failure. The starters
+  are public; for a private fork, Git uses your own credentials. The CLI never asks for, stores or
+  prints a token.
 - **Ready for coding agents.** Every generated project includes an `AGENTS.md` contract that
   tells any agent what to read, which commands prove a change and when to stop and ask.
 - **Small and independent.** No runtime dependencies, no accounts and no hosted services.
@@ -109,19 +110,12 @@ On success it commits the result. If anything fails before that, it removes ever
 - macOS or Linux.
 - Node.js 26.15 or later 26.x (`.nvmrc`), npm 11, Git and `tar` on `PATH`.
 - A Git author identity (`git config user.name` and `user.email`).
-- Read access to the starter repository. The repositories are private for now: the CLI uses your own Git credentials and never asks for, stores or prints a token.
+- Network access to GitHub. The starter repositories are public, so no account or token is needed. For a private fork, the CLI uses your own Git credentials and never asks for, stores or prints a token.
 - The starter's own prerequisites for the generated project, as its README lists them. Initialization runs that project's `npm run validate`.
 
 ## Quick start
 
-```sh
-npm ci && npm run build
-node dist/cli.js --ref main               # interactive private preview: choose a starter and directory
-```
-
-The private starters have no release tags yet. Use `--ref main` for this preview. Once stable starter tags exist, omit `--ref` to use the latest stable release.
-
-### After the public npm release
+Once `create-tamson-app@0.1.0` is published on npm:
 
 ```sh
 npm create tamson-app@0.1.0
@@ -129,6 +123,17 @@ npm create tamson-app@0.1.0 -- my-app --starter nextjs
 ```
 
 The first command prompts for the starter and destination. The second supplies those choices and prompts for the remaining initialization inputs.
+
+### From source
+
+```sh
+git clone https://github.com/ufuktamson/create-tamson-app.git
+cd create-tamson-app
+npm ci && npm run build
+node dist/cli.js                          # interactive: choose a starter and directory
+```
+
+Without `--ref`, the CLI uses each starter's latest stable `vMAJOR.MINOR.PATCH` tag. Pass `--ref main` to use unreleased commits.
 
 Interactive setup asks for the project name, a short description, the person or company
 that owns the code, and a feature profile. You can review technical values under Advanced
@@ -164,14 +169,14 @@ Without a terminal, or when `--config`, `--set`, `--profile` or `--modules` is g
 
 ### Examples
 
-These are the forms used in the [recorded runs](https://github.com/ufuktamson/create-tamson-app/blob/main/docs/verification.md), which used each starter's `.github/ci/init-minimal.json` as the config file. No release tag exists yet, so they pass `--ref main`.
+These are the forms used in the [recorded runs](https://github.com/ufuktamson/create-tamson-app/blob/main/docs/verification.md), which used each starter's `.github/ci/init-minimal.json` as the config file and `--ref main`.
 
 ```sh
 # NestJS API, minimal profile, from a local clone
 create-tamson-app gen-nestjs-minimal --starter nestjs --source ../nestjs-starter --ref main \
   --config ../nestjs-starter/.github/ci/init-minimal.json --profile minimal --yes
 
-# Next.js web app from the private GitHub repository, using your own Git credentials
+# Next.js web app from the public GitHub repository
 create-tamson-app gen-nextjs-minimal -s nextjs \
   --source https://github.com/ufuktamson/nextjs-starter.git --ref main \
   -c ../nextjs-starter/.github/ci/init-minimal.json --profile minimal --yes
@@ -189,7 +194,7 @@ create-tamson-app acme-dry -s nestjs --source ../nestjs-starter --ref main \
 create-tamson-app --source ../nestjs-starter --ref main
 ```
 
-Once release tags exist, `--source` and `--ref` can be left out: `create-tamson-app acme-api -s nestjs -c acme-api.json --yes` uses the latest release from GitHub. Release selection is covered by tests with tagged fixture repositories; the starters have no release tag yet.
+Without `--source` and `--ref`, `create-tamson-app acme-api -s nestjs -c acme-api.json --yes` uses the starter's latest release from GitHub. Release selection is covered by tests with tagged fixture repositories.
 
 ### Initialization inputs
 
@@ -202,7 +207,7 @@ Each starter defines and validates its own inputs. The common ones are `packageN
 | `nestjs`       | `databaseName`, `problemTypeBaseUrl`                                         | `.github/ci/init-minimal.json`  |
 | `fullstack`    | `domain`, `siteUrl`, `locales`, `problemTypeBaseUrl`, `api`, `web`, `mobile` | `.github/ci/init-minimal.json`  |
 
-`fullstack` composes the three starters at the commits its `stack.json` pins and runs each one's own initializer. From the local CLI checkout, with the full-stack and app starter repositories checked out alongside it, build the CLI with the Quick Start commands and run:
+`fullstack` composes the three starters at the commits its `stack.json` pins and runs each one's own initializer. It fetches those commits from the public starter repositories. To read them from local clones instead, for example offline or with forks, check the full-stack and app starter repositories out alongside the CLI, build it with the [From source](#from-source) commands and run:
 
 ```sh
 TAMSON_STARTERS_SOURCE=.. node dist/cli.js acme-field -s fullstack --source ../fullstack-starter --ref main \
