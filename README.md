@@ -7,9 +7,9 @@ The interactive command for [Tamson Starter Kits](https://ufuktamson.github.io/t
 REST API, or all three together from a versioned starter, keeps only the features you choose,
 and hands you a project that has already passed its own checks.
 
-> **Release status.** `create-tamson-app@0.1.0` is the first release. Until it is published on
-> npm, `npm create tamson-app` does not work: [run the CLI from source](#from-source) instead.
-> The starter repositories are public, so no account or token is needed. See the
+> **Release status.** [`create-tamson-app@0.1.0`](https://www.npmjs.com/package/create-tamson-app) is published on npm with provenance
+> (2026-12-12), and every starter has a `v0.1.0` release tag. The starter repositories are public,
+> so no account or token is needed. See the
 > [release procedure](https://github.com/ufuktamson/create-tamson-app/blob/main/docs/release.md).
 
 ## Why use it
@@ -115,7 +115,7 @@ On success it commits the result. If anything fails before that, it removes ever
 
 ## Quick start
 
-Once `create-tamson-app@0.1.0` is published on npm:
+With npm ([package page](https://www.npmjs.com/package/create-tamson-app)):
 
 ```sh
 npm create tamson-app@0.1.0

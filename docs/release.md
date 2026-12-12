@@ -1,8 +1,7 @@
 # npm release procedure
 
-The first release is `create-tamson-app@0.1.0` (MIT). The release preparation change of
-2026-12-12 removes `"private": true`. The tarball is packed and validated
-([verification](verification.md#release-candidate-010-2026-12-12)) and not published. The CLI has
+The first release, [`create-tamson-app@0.1.0`](https://www.npmjs.com/package/create-tamson-app) (MIT), was published on 2026-12-12
+([record](#010-2026-12-12), [verification](verification.md#publication-010-2026-12-12)). The CLI has
 zero runtime dependencies. The repository funding link is configured for `ufuktamson` through
 `.github/FUNDING.yml`. Receiving sponsorships requires the owner's GitHub Sponsors onboarding.
 
@@ -30,10 +29,10 @@ never makes a version public by itself.
 
 npm trusted publishing (GitHub OIDC, no stored secret) is the target. npm can configure a
 trusted publisher only for a package that already exists on the registry ("Package must exist",
-[`npm trust`](https://docs.npmjs.com/cli/v11/commands/npm-trust/)). `create-tamson-app` has never
-been published, so the first release cannot use OIDC alone.
+[`npm trust`](https://docs.npmjs.com/cli/v11/commands/npm-trust/)), so the first release could not
+use OIDC alone.
 
-- **First release (unavoidable token).** The owner creates a granular access token on npmjs.com
+- **First release (unavoidable token, used for `0.1.0`).** The owner creates a granular access token on npmjs.com
   with read and write access to packages, **without** "Bypass two-factor authentication", that
   expires after 1 day. It is stored as the `NPM_BOOTSTRAP_TOKEN` secret of the `npm` environment
   only. The workflow uses it to stage `0.1.0` with provenance, as
@@ -41,16 +40,35 @@ been published, so the first release cannot use OIDC alone.
   documents for a token-based publish from GitHub Actions. The token cannot publish without the
   owner's 2FA approval of the stage. Right after staging, the owner deletes the secret and revokes
   the token.
-- **Later releases (OIDC).** Once `0.1.0` exists, configure a trusted publisher in the package's
-  npm settings: GitHub Actions, repository `ufuktamson/create-tamson-app`, workflow `release.yml`,
-  environment `npm`, with staged publishing allowed. Then set **Publishing access** to
-  **Require two-factor authentication and disallow tokens**. That setting blocks tokens but not
-  trusted publishing ([Trusted publishing](https://docs.npmjs.com/trusted-publishers)). With no
-  `NPM_BOOTSTRAP_TOKEN` secret, npm authenticates the same workflow through OIDC.
+- **Later releases (OIDC).** **Publishing access** is already set to **Require two-factor
+  authentication and disallow tokens**, so a token can no longer publish. Before the next release,
+  configure a trusted publisher in the package's npm settings: GitHub Actions, repository
+  `ufuktamson/create-tamson-app`, workflow `release.yml`, environment `npm`, with staged
+  publishing allowed. The owner deferred this step to the next release. The setting above blocks
+  tokens but not trusted publishing ([Trusted publishing](https://docs.npmjs.com/trusted-publishers)).
+  With no `NPM_BOOTSTRAP_TOKEN` secret, npm authenticates the same workflow through OIDC.
 - **Not used:** a local `npm publish`, because it cannot produce provenance. An undocumented route,
   staging a placeholder from a laptop to create the name before configuring OIDC, was rejected.
 
+## 0.1.0 (2026-12-12)
+
+- Tag `v0.1.0` on `2b5e38e`. The [release run](https://github.com/ufuktamson/create-tamson-app/actions/runs/48962366465) (`workflow_dispatch` on the tag, owner
+  approval of the `npm` environment) passed every gate and staged the tarball with provenance;
+  the owner approved the stage with 2FA. npm published it at 10:24 UTC.
+- The registry tarball has the same integrity as the one packed locally from the tag
+  (`sha512-HFivqiYD…`, 17 files). Its SLSA provenance names `.github/workflows/release.yml`,
+  `refs/tags/v0.1.0`, commit `2b5e38e`, a GitHub-hosted runner and the run above.
+  `npm audit signatures` reported a verified registry signature and a verified attestation.
+- Staging the new name created npm's placeholder version `0.0.0-stage` ("Temporary package
+  placeholder for staged publishing"). It stays in the version list; `latest` is `0.1.0`.
+- The owner deleted `NPM_BOOTSTRAP_TOKEN` from the `npm` environment, revoked the token and set
+  publishing access to require 2FA and disallow tokens. The trusted publisher is deferred to the
+  next release.
+
 ## Before running the workflow
+
+The checklist below was followed for `0.1.0`. For a later release, also configure the trusted
+publisher first ([Authentication](#authentication-first-release-and-later-releases)).
 
 1. Recheck the unscoped name on the public npm registry. The unauthenticated public registry
    returned HTTP 404 on 2026-12-11 and again on 2026-12-12, so no public listing was visible.

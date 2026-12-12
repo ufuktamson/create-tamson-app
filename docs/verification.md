@@ -184,8 +184,8 @@ The failed migration was refused authentication; nothing in the other container 
 
 ## Open
 
-- **Hosted CI.** `.github/workflows/ci.yml` passes actionlint 1.7.12 but has not run on GitHub-hosted runners. The starters' new `check:modules` steps have not run there either; on this 10-CPU machine they take 88 s (NestJS), about 5 minutes (Next.js) and under a minute (React Native), and hosted runners have fewer cores. The owner reported on 2026-12-11 that the account's GitHub Actions minutes are used up. The starters are public since 2026-12-12, so its generation matrix checks them out with the workflow's read-only token and needs no secret.
-- **Release tags.** Selecting the latest release is verified only with fixture repositories until the starters publish tags.
+- **Hosted CI.** Resolved on 2026-12-12: the push runs passed ([Release candidate 0.1.0](#release-candidate-010-2026-12-12)). Original note: `.github/workflows/ci.yml` passes actionlint 1.7.12 but has not run on GitHub-hosted runners. The starters' new `check:modules` steps have not run there either; on this 10-CPU machine they take 88 s (NestJS), about 5 minutes (Next.js) and under a minute (React Native), and hosted runners have fewer cores. The owner reported on 2026-12-11 that the account's GitHub Actions minutes are used up. The starters are public since 2026-12-12, so its generation matrix checks them out with the workflow's read-only token and needs no secret.
+- **Release tags.** Resolved on 2026-12-12: the CLI selected the real `v0.1.0` tags ([Publication 0.1.0](#publication-010-2026-12-12)).
 
 ## Full-stack starter (2026-12-11)
 
@@ -213,3 +213,24 @@ minimal config created nothing. Evidence: fullstack-starter `docs/verification.m
   and the expected "has no release tag" message, because no starter is tagged yet.
 - **Not verified:** generation from real release tags (none exist yet), and
   `npm create tamson-app` from the registry.
+
+## Publication 0.1.0 (2026-12-12)
+
+- **Release commit:** `2b5e38e`, tagged `v0.1.0`. Its push run
+  [48953540836](https://github.com/ufuktamson/create-tamson-app/actions/runs/48953540836) passed:
+  attempt 2 reran only the failed `generate (react-native, ubuntu-24.04)`, which passed both
+  profiles against React Native `6a04ea3`.
+- **Default sources and tags:** a clone of the public `v0.1.0` tag was built, packed (17 files,
+  `sha512-HFivqiYD…`) and installed. With an empty home directory, no Git configuration, credential
+  helper or token, and Git prompts disabled, dry runs of each starter's `.github/ci/init-minimal.json`
+  without `--ref` or `--source` passed for `react-native` (`6a04ea3`), `nextjs` (`ec10131`),
+  `nestjs` (`e9e0ddf`) and `fullstack` (`79b02af`, fetching the pins `2c28ff4`, `5cf49b0` and
+  `6a04ea3`). Nothing was created.
+- **npm:** the [release run](https://github.com/ufuktamson/create-tamson-app/actions/runs/48962366465)
+  staged `0.1.0` with provenance and the owner approved it with 2FA. The registry reports
+  `latest` `0.1.0`, 17 files, MIT, no dependencies, and the same integrity as the local pack. The
+  SLSA provenance names `.github/workflows/release.yml`, `refs/tags/v0.1.0`, commit `2b5e38e` and
+  a GitHub-hosted runner. In a clean project, `npm install create-tamson-app@0.1.0` succeeded,
+  `npm audit signatures` verified the registry signature and the attestation, and the CLI printed
+  `0.1.0`. The owner verified installation and the interactive `npm create tamson-app` menu from a
+  clean directory.

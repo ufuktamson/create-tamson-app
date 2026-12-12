@@ -38,7 +38,7 @@ Dev dependencies only, on the versions the starters use. Never `--force` or `--l
 
 ## Boundaries
 
-- Local checkpoint commits only when the task asks for them. Never push, tag, publish (npm publication is Phase 7), create remotes, install global tools or run destructive Git commands.
+- Local checkpoint commits only when the task asks for them. Never push, tag, publish (releases follow [docs/release.md](docs/release.md)), create remotes, install global tools or run destructive Git commands.
 - Stop and ask before: adding a runtime dependency; changing how sources are fetched or credentials are handled; changing what is removed on failure; weakening any test, lint rule, type check or threshold; retrying a gate that failed twice.
 
 ## Definition of Done
