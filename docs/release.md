@@ -6,51 +6,69 @@ The first release is `create-tamson-app@0.1.0` (MIT). The release preparation ch
 zero runtime dependencies. The repository funding link is configured for `ufuktamson` through
 `.github/FUNDING.yml`. Receiving sponsorships requires the owner's GitHub Sponsors onboarding.
 
-## Before requesting publication approval
+## Release workflow
+
+[`.github/workflows/release.yml`](../.github/workflows/release.yml) stages a release on npm. It
+never makes a version public by itself.
+
+- **Trigger:** manual only, on a tag: `gh workflow run release.yml --ref vX.Y.Z`. The job stops
+  unless the ref is a stable `vMAJOR.MINOR.PATCH` tag, the tagged commit is on `main`, and the tag
+  equals `v` plus the `package.json` version.
+- **Protection:** the job runs in the `npm` environment, which accepts only `v*` tags and waits
+  for the owner's approval. Workflow permissions are empty by default; the job gets only
+  `contents: read` and `id-token: write`.
+- **Build:** a GitHub-hosted `ubuntu-24.04` runner, actions pinned to commit SHAs, checkout
+  without persisted credentials, Node.js from `.nvmrc`, npm 11.15 or newer, and no dependency
+  cache. `npm ci` and `npm run validate` run the same gates as CI. `npm pack` must produce the
+  allowlisted files plus `LICENSE`, `README.md` and `package.json`. The job summary shows the
+  integrity.
+- **Publication:** `npm stage publish <tarball> --access public --provenance`. Staging needs no
+  2FA, and the provenance statement links the package to this repository, workflow and commit.
+  The owner then reviews the staged version and approves it with 2FA. Only approval publishes it.
+
+## Authentication: first release and later releases
+
+npm trusted publishing (GitHub OIDC, no stored secret) is the target. npm can configure a
+trusted publisher only for a package that already exists on the registry ("Package must exist",
+[`npm trust`](https://docs.npmjs.com/cli/v11/commands/npm-trust/)). `create-tamson-app` has never
+been published, so the first release cannot use OIDC alone.
+
+- **First release (unavoidable token).** The owner creates a granular access token on npmjs.com
+  with read and write access to packages, **without** "Bypass two-factor authentication", that
+  expires after 1 day. It is stored as the `NPM_BOOTSTRAP_TOKEN` secret of the `npm` environment
+  only. The workflow uses it to stage `0.1.0` with provenance, as
+  [Generating provenance statements](https://docs.npmjs.com/generating-provenance-statements)
+  documents for a token-based publish from GitHub Actions. The token cannot publish without the
+  owner's 2FA approval of the stage. Right after staging, the owner deletes the secret and revokes
+  the token.
+- **Later releases (OIDC).** Once `0.1.0` exists, configure a trusted publisher in the package's
+  npm settings: GitHub Actions, repository `ufuktamson/create-tamson-app`, workflow `release.yml`,
+  environment `npm`, with staged publishing allowed. Then set **Publishing access** to
+  **Require two-factor authentication and disallow tokens**. That setting blocks tokens but not
+  trusted publishing ([Trusted publishing](https://docs.npmjs.com/trusted-publishers)). With no
+  `NPM_BOOTSTRAP_TOKEN` secret, npm authenticates the same workflow through OIDC.
+- **Not used:** a local `npm publish`, because it cannot produce provenance. An undocumented route,
+  staging a placeholder from a laptop to create the name before configuring OIDC, was rejected.
+
+## Before running the workflow
 
 1. Recheck the unscoped name on the public npm registry. The unauthenticated public registry
    returned HTTP 404 on 2026-12-11 and again on 2026-12-12, so no public listing was visible.
-   Verify the npm owner account, its ability to claim the name, and account-level 2FA.
-2. Close the ecosystem release gates, including G-NX1, current React Native native verification
-   and hosted CI for the starters and CLI. On 2026-12-12 all repositories are public and their
-   push runs passed; G-NX1 and the native release checks remain open. Complete the separately
-   authorized public starter releases (the `v0.1.0` tags). Each default source, including the full-stack starter, must be readable without
-   credentials and have a compatible, stable `vMAJOR.MINOR.PATCH` tag. The full-stack release
-   must pin reachable app commits. Exercise the packaged CLI with no `--source` or `--ref`
-   against all four sources. Phase 6 tested stable-tag resolution with fixtures and generation
-   with explicit refs.
-3. After the owner's explicit approval, prepare the public CLI repository and a manual,
-   protected GitHub-hosted release workflow. Check out the reviewed release commit with credentials
-   persistence disabled. Pin action revisions and tool versions, disable dependency caching in the
-   release job, and give only that job `id-token: write` and `contents: read`. Keep the existing CI
-   checks required. npm provenance requires a public source repository and public package.
-4. Remove `private: true` only in the approved release change (done on 2026-12-12). From a clean checkout, use
-   Node.js 26.15 or newer in the 26.x line and npm 11.15 or newer in the 11.x line for staged
-   publishing. Run `npm ci` and `npm run build`. Inspect `npm pack --dry-run --json`, then pack and
-   test the exact release tarball in a temporary project using an offline install. Compare its
-   paths to the manifest allowlist plus `LICENSE`, `README.md`, and `package.json`. Check the
-   installed executable, help, version, and integrity.
+   Verify the npm owner account and account-level 2FA.
+2. Close the ecosystem release gates, or accept them explicitly. On 2026-12-12 all repositories
+   are public and their push runs passed; G-NX1 and the native release checks remain open. Every
+   default source must be readable without credentials (verified with dry runs) and carry a
+   compatible, stable `v0.1.0` tag. The full-stack release must pin reachable app commits.
+3. Create and push the `v0.1.0` tags, then check the default source once more with the packaged
+   CLI and no `--ref`.
 
-## First release and subsequent releases
+## After approval
 
-- **First release.** A package settings entry is needed to configure a trusted publisher. If the
-  name is still unclaimed, confirm the supported bootstrap authentication with npm before
-  proceeding. Use a short-lived, least-privilege stage-only token without 2FA bypass for the
-  first submission from the approved workflow, if npm permits it for the new name. The workflow
-  stages the reviewed tarball with `npm stage publish <tarball> --access public --provenance`.
-  Stop if the required scope or provenance cannot be established. Staging a new name itself
-  exposes a public placeholder, so it requires owner authorization even before approval.
-- **Approval.** The owner reviews the staged name, version, dist-tag, package contents, integrity
-  and provenance, then approves with 2FA on npmjs.com or with `npm stage approve <stage-id>`.
-  Revoke the bootstrap credential after use. Verify the public npm provenance links to the
-  expected GitHub source revision and try `npm create tamson-app@0.1.0` on a clean system.
-- **Subsequent releases.** Configure npm Trusted Publishing for
-  `ufuktamson/create-tamson-app`, the exact approved workflow filename and protected environment,
-  with stage-only permission. Set package publishing access to **Require two-factor
-  authentication and disallow tokens**. GitHub OIDC provides short-lived credentials and
-  automatic provenance for the public repository. Require owner 2FA approval of the stage.
+Verify that `npm view create-tamson-app version` prints the new version and that the npm page shows
+provenance for the expected commit and `release.yml`. Try `npm create tamson-app@<version>` on a
+clean system. Then update the release status on the website and in the READMEs.
 
 [Staged publishing](https://docs.npmjs.com/staged-publishing/) ·
-[npm stage provenance option](https://docs.npmjs.com/cli/v11/commands/npm-stage/) ·
-[Trusted publishing](https://docs.npmjs.com/trusted-publishers/) ·
+[npm stage](https://docs.npmjs.com/cli/v11/commands/npm-stage/) ·
+[Trusted publishing](https://docs.npmjs.com/trusted-publishers) ·
 [Verifying provenance](https://docs.npmjs.com/viewing-package-provenance/)
