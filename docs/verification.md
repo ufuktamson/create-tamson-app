@@ -234,3 +234,22 @@ minimal config created nothing. Evidence: fullstack-starter `docs/verification.m
   `npm audit signatures` verified the registry signature and the attestation, and the CLI printed
   `0.1.0`. The owner verified installation and the interactive `npm create tamson-app` menu from a
   clean directory.
+
+## Release candidate 0.1.1 (2026-12-12)
+
+A documentation and metadata patch: the packaged README leads with `npm create tamson-app`,
+highlights the 18 guides and links Engineering Standards, and no longer carries publication
+status; `homepage` is the Tamson website; the description names the full stack. The release
+workflow authenticates only through npm trusted publishing (OIDC).
+
+- `npm run validate` passed (82 tests). actionlint 1.7.12 passed for `release.yml`.
+- `npm pack` produced `create-tamson-app-0.1.1.tgz`: the same 17 files as `0.1.0`, 20,991 bytes.
+  Its `dist/` and `LICENSE` are byte-identical to the published `0.1.0` tarball; in
+  `package.json` only `version`, `homepage` and `description` differ. The packed README equals
+  the repository README, has no relative links, and contains no pending or version-pinned
+  publication statements.
+- Installed offline with engine enforcement in a temporary project, the `create-tamson-app` link
+  resolved to an executable `dist/cli.js` (`#!/usr/bin/env node`), which printed `0.1.1` and the
+  help text.
+- Not verified until the release: OIDC authentication of `npm stage publish`, which needs the
+  owner's trusted publisher configuration.

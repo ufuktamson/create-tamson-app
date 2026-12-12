@@ -3,14 +3,37 @@
 > **Built for developers. Engineered for AI agents.**
 > Stop rebuilding foundations. Start building products.
 
+```sh
+npm create tamson-app
+```
+
 The interactive command for [Tamson Starter Kits](https://ufuktamson.github.io/tamson-starter-kits/). It creates a mobile app, a web app, a
 REST API, or all three together from a versioned starter, keeps only the features you choose,
-and hands you a project that has already passed its own checks.
+and hands you a project that has already passed its own checks. It runs on macOS and Linux with
+Node.js 26.15 or later 26.x, Git and `tar`, and needs no account or token.
 
-> **Release status.** [`create-tamson-app@0.1.0`](https://www.npmjs.com/package/create-tamson-app) is published on npm with provenance
-> (2026-12-12), and every starter has a `v0.1.0` release tag. The starter repositories are public,
-> so no account or token is needed. See the
-> [release procedure](https://github.com/ufuktamson/create-tamson-app/blob/main/docs/release.md).
+## Learn as you build
+
+[**18 educational guides**](https://ufuktamson.github.io/tamson-starter-kits/docs/index.html) explain every technology, decision and
+workflow, from your first project to production:
+
+- [Getting Started](https://ufuktamson.github.io/tamson-starter-kits/docs/getting-started.html): install the tools, then create and run a
+  first project
+- [CLI Guide](https://ufuktamson.github.io/tamson-starter-kits/docs/cli.html): every option, the interactive flow and exit codes
+- [Technology Guides](https://ufuktamson.github.io/tamson-starter-kits/docs/technology-guides.html): what each technology is, why it was
+  chosen and how it is configured
+- [Architecture](https://ufuktamson.github.io/tamson-starter-kits/docs/architecture.html): feature-based layers, module boundaries and how
+  the apps connect
+- [AI-Assisted Development](https://ufuktamson.github.io/tamson-starter-kits/docs/ai-assisted-development.html): working with coding agents
+  through `AGENTS.md`
+- [Security](https://ufuktamson.github.io/tamson-starter-kits/docs/security.html), [Testing and CI/CD](https://ufuktamson.github.io/tamson-starter-kits/docs/testing.html) and
+  [Deployment](https://ufuktamson.github.io/tamson-starter-kits/docs/deployment.html)
+- [Troubleshooting](https://ufuktamson.github.io/tamson-starter-kits/docs/troubleshooting.html): common setup problems and their fixes
+
+Every starter follows the same
+[Engineering Standards](https://github.com/ufuktamson/engineering-standards): architecture,
+testing, security and release rules with their decision records
+([guide](https://ufuktamson.github.io/tamson-starter-kits/docs/engineering-standards.html)).
 
 ## Why use it
 
@@ -118,8 +141,8 @@ On success it commits the result. If anything fails before that, it removes ever
 With npm ([package page](https://www.npmjs.com/package/create-tamson-app)):
 
 ```sh
-npm create tamson-app@0.1.0
-npm create tamson-app@0.1.0 -- my-app --starter nextjs
+npm create tamson-app
+npm create tamson-app -- my-app --starter nextjs
 ```
 
 The first command prompts for the starter and destination. The second supplies those choices and prompts for the remaining initialization inputs.
@@ -194,7 +217,7 @@ create-tamson-app acme-dry -s nestjs --source ../nestjs-starter --ref main \
 create-tamson-app --source ../nestjs-starter --ref main
 ```
 
-Without `--source` and `--ref`, `create-tamson-app acme-api -s nestjs -c acme-api.json --yes` uses the starter's latest release from GitHub. Release selection is covered by tests with tagged fixture repositories.
+Without `--source` and `--ref`, `create-tamson-app acme-api -s nestjs -c acme-api.json --yes` uses the starter's latest release from GitHub. Release selection is covered by tests with tagged fixture repositories and was verified against the published `v0.1.0` tags.
 
 ### Initialization inputs
 
@@ -250,14 +273,7 @@ The initializer's own output names the failing step and its cause.
 | `npm run validate` | Format, lint (zero warnings), typecheck, Knip, build, Vitest with coverage (80%) |
 | `npm run dev`      | Runs the CLI from source (`node src/cli.ts`)                                     |
 
-[Agent and contributor rules](https://github.com/ufuktamson/create-tamson-app/blob/main/AGENTS.md) · [Dependencies](https://github.com/ufuktamson/create-tamson-app/blob/main/docs/dependencies.md) · [Decisions](https://github.com/ufuktamson/create-tamson-app/blob/main/docs/adr/README.md)
-
-## Documentation
-
-- [Getting Started](https://ufuktamson.github.io/tamson-starter-kits/docs/getting-started.html): install, create and run a first project
-- [CLI Guide](https://ufuktamson.github.io/tamson-starter-kits/docs/cli.html): every option, the interactive flow and exit codes
-- [AI-Assisted Development](https://ufuktamson.github.io/tamson-starter-kits/docs/ai-assisted-development.html): working with coding agents in a generated project
-- [Troubleshooting](https://ufuktamson.github.io/tamson-starter-kits/docs/troubleshooting.html): common setup problems and their fixes
+[Agent and contributor rules](https://github.com/ufuktamson/create-tamson-app/blob/main/AGENTS.md) · [Dependencies](https://github.com/ufuktamson/create-tamson-app/blob/main/docs/dependencies.md) · [Decisions](https://github.com/ufuktamson/create-tamson-app/blob/main/docs/adr/README.md) · [Release procedure](https://github.com/ufuktamson/create-tamson-app/blob/main/docs/release.md)
 
 ## Sponsor
 
