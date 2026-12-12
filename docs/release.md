@@ -1,7 +1,8 @@
 # npm release procedure
 
 The first release, [`create-tamson-app@0.1.0`](https://www.npmjs.com/package/create-tamson-app) (MIT), was published on 2026-12-12
-([record](#010-2026-12-12), [verification](verification.md#publication-010-2026-12-12)). The CLI has
+([record](#010-2026-12-12), [verification](verification.md#publication-010-2026-12-12)). From
+`0.1.1`, releases authenticate only through npm trusted publishing (OIDC). The CLI has
 zero runtime dependencies. The repository funding link is configured for `ufuktamson` through
 `.github/FUNDING.yml`. Receiving sponsorships requires the owner's GitHub Sponsors onboarding.
 
@@ -21,18 +22,39 @@ never makes a version public by itself.
   cache. `npm ci` and `npm run validate` run the same gates as CI. `npm pack` must produce the
   allowlisted files plus `LICENSE`, `README.md` and `package.json`. The job summary shows the
   integrity.
-- **Publication:** `npm stage publish <tarball> --access public --provenance`. Staging needs no
-  2FA, and the provenance statement links the package to this repository, workflow and commit.
+- **Publication:** `npm stage publish <tarball> --access public --provenance`, authenticated by
+  the trusted publisher (OIDC); the job passes no npm token. Staging needs no 2FA, and the
+  provenance statement links the package to this repository, workflow and commit.
   The owner then reviews the staged version and approves it with 2FA. Only approval publishes it.
 
-## Authentication: first release and later releases
+## Authentication: trusted publishing (OIDC only)
 
-npm trusted publishing (GitHub OIDC, no stored secret) is the target. npm can configure a
-trusted publisher only for a package that already exists on the registry ("Package must exist",
-[`npm trust`](https://docs.npmjs.com/cli/v11/commands/npm-trust/)), so the first release could not
-use OIDC alone.
+Releases from `0.1.1` on use npm trusted publishing: GitHub Actions proves the job's identity to
+npm with a short-lived OIDC token, so no npm token exists in GitHub. The npm CLI detects OIDC and
+uses it before any token ([Trusted publishing](https://docs.npmjs.com/trusted-publishers)); the workflow passes none, and the package's
+**Publishing access** is **Require two-factor authentication and disallow tokens**, which refuses
+tokens but not trusted publishers. Provenance is generated automatically with trusted publishing;
+`--provenance` stays explicit.
 
-- **First release (unavoidable token, used for `0.1.0`).** The owner creates a granular access token on npmjs.com
+- **Trusted publisher (owner, once):** in the package's npm settings, add a trusted publisher for
+  GitHub Actions: user `ufuktamson`, repository `create-tamson-app`, workflow filename
+  `release.yml`, environment `npm`. Fields are case-sensitive. `npm stage publish` is always
+  allowed for a trusted publisher; leave direct `npm publish` and `npm dist-tag` **not allowed**,
+  so every release goes through staging and the owner's 2FA approval. npm does not verify the
+  configuration when it is saved, and a new configuration must complete its first successful
+  publish within 2 days. `package.json` `repository.url` must match the repository (it does).
+- **Requirements met by the workflow:** a GitHub-hosted runner, `id-token: write`, npm 11.15 or
+  newer (staging; trusted publishing needs 11.5.1), and a public repository and package.
+- **Approval:** `npm stage list`, `view`, `approve` and `reject` need the owner's interactive
+  login and cannot use OIDC.
+
+### History: the first release
+
+npm can configure a trusted publisher only for a package that already exists on the registry
+("Package must exist", [`npm trust`](https://docs.npmjs.com/cli/v11/commands/npm-trust/)), so
+`0.1.0` could not use OIDC alone.
+
+- **First release (unavoidable token, used for `0.1.0`).** The owner created a granular access token on npmjs.com
   with read and write access to packages, **without** "Bypass two-factor authentication", that
   expires after 1 day. It is stored as the `NPM_BOOTSTRAP_TOKEN` secret of the `npm` environment
   only. The workflow uses it to stage `0.1.0` with provenance, as
@@ -40,13 +62,8 @@ use OIDC alone.
   documents for a token-based publish from GitHub Actions. The token cannot publish without the
   owner's 2FA approval of the stage. Right after staging, the owner deletes the secret and revokes
   the token.
-- **Later releases (OIDC).** **Publishing access** is already set to **Require two-factor
-  authentication and disallow tokens**, so a token can no longer publish. Before the next release,
-  configure a trusted publisher in the package's npm settings: GitHub Actions, repository
-  `ufuktamson/create-tamson-app`, workflow `release.yml`, environment `npm`, with staged
-  publishing allowed. The owner deferred this step to the next release. The setting above blocks
-  tokens but not trusted publishing ([Trusted publishing](https://docs.npmjs.com/trusted-publishers)).
-  With no `NPM_BOOTSTRAP_TOKEN` secret, npm authenticates the same workflow through OIDC.
+- **After `0.1.0`:** the secret was deleted, the token revoked and tokens disallowed. The
+  workflow's token input was removed for `0.1.1`.
 - **Not used:** a local `npm publish`, because it cannot produce provenance. An undocumented route,
   staging a placeholder from a laptop to create the name before configuring OIDC, was rejected.
 
@@ -65,10 +82,24 @@ use OIDC alone.
   publishing access to require 2FA and disallow tokens. The trusted publisher is deferred to the
   next release.
 
-## Before running the workflow
+## Releasing a new version
 
-The checklist below was followed for `0.1.0`. For a later release, also configure the trusted
-publisher first ([Authentication](#authentication-first-release-and-later-releases)).
+1. Change the version on a branch (`npm version <x.y.z> --no-git-tag-version` updates
+   `package.json` and `package-lock.json`), open a pull request and merge it once every required
+   check passes. `main` accepts only squash-merged pull requests.
+2. Make sure the trusted publisher exists
+   ([Authentication](#authentication-trusted-publishing-oidc-only)).
+3. Tag the merge commit on `main` and push the tag:
+   `git tag -a vX.Y.Z <merge commit> -m vX.Y.Z && git push origin vX.Y.Z`.
+4. Run `gh workflow run release.yml --ref vX.Y.Z -R ufuktamson/create-tamson-app` and approve
+   the `npm` environment.
+5. `npm login`, `npm stage list create-tamson-app`, review the staged version, then
+   `npm stage approve <id>` with 2FA.
+6. Check the result as under [After approval](#after-approval).
+
+## Before running the workflow (first release)
+
+The checklist below was followed for `0.1.0`.
 
 1. Recheck the unscoped name on the public npm registry. The unauthenticated public registry
    returned HTTP 404 on 2026-12-11 and again on 2026-12-12, so no public listing was visible.

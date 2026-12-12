@@ -1,14 +1,14 @@
 {
   "name": "create-tamson-app",
-  "version": "0.1.0",
-  "description": "Creates a project from a versioned Tamson starter (React Native, Next.js or NestJS) and initializes it with the starter's own initializer.",
+  "version": "0.1.1",
+  "description": "Creates a project from a versioned Tamson starter (React Native, Next.js, NestJS or the full stack) and initializes it with the starter's own initializer.",
   "license": "MIT",
   "author": "Niyazi Ufuk Tamson",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ufuktamson/create-tamson-app.git"
   },
-  "homepage": "https://github.com/ufuktamson/create-tamson-app#readme",
+  "homepage": "https://ufuktamson.github.io/tamson-starter-kits/",
   "bugs": {
     "url": "https://github.com/ufuktamson/create-tamson-app/issues"
   },

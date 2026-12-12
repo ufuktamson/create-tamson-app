@@ -1,9 +1,10 @@
 name: release
 
 # Stages a reviewed release of create-tamson-app on npm with provenance (docs/release.md).
-# Run it on a release tag: gh workflow run release.yml --ref v0.1.0
-# The `npm` environment requires the owner's approval and accepts only v* tags. The staged
-# version is public only after the owner approves it on npm with 2FA.
+# Run it on a release tag: gh workflow run release.yml --ref vX.Y.Z
+# The `npm` environment requires the owner's approval and accepts only v* tags. npm authenticates
+# the job through its trusted publisher (GitHub OIDC); no npm token is used. The staged version is
+# public only after the owner approves it on npm with 2FA.
 on:
   workflow_dispatch:
 
@@ -20,7 +21,7 @@ jobs:
     environment: npm
     permissions:
       contents: read
-      id-token: write # provenance, and npm trusted publishing once it is configured
+      id-token: write # npm trusted publishing (OIDC) and provenance
     env:
       REF_TYPE: ${{ github.ref_type }}
       TAG: ${{ github.ref_name }}
@@ -67,9 +68,6 @@ jobs:
             echo
             echo "Integrity: \`$(jq -r '.[0].integrity' "$RUNNER_TEMP/pack.json")\`"
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: Stage on npm with provenance
-        env:
-          # First release only: a short-lived granular token without 2FA bypass (docs/release.md).
-          # Leave the secret unset once trusted publishing is configured; npm then uses OIDC.
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_BOOTSTRAP_TOKEN }}
+      # OIDC only: no token is passed, and the package's npm publishing access disallows tokens.
+      - name: Stage on npm with provenance (trusted publishing)
         run: npm stage publish "./create-tamson-app-$VERSION.tgz" --access public --provenance
