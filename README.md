@@ -166,7 +166,7 @@ that owns the code, and a feature profile. You can review technical values under
 settings. Use `--plain` for numbered menus and unstyled output, or `--verbose` for
 source and setup diagnostics. The final summary lists the exact startup commands.
 
-When it finishes, the project has a local environment file with generated development secrets (ignored by Git) and the terminal prints the commands to start it, for example `cd acme-api && nvm use && npm run dev`.
+Setup creates Git-ignored local settings. The API and web app generate secrets as needed. Mobile settings are public and must never contain secrets. The terminal prints the startup commands, for example `cd acme-api && nvm use && npm run dev`.
 
 ## Usage
 
