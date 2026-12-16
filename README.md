@@ -97,10 +97,13 @@ Review your project
 Next steps
   cd acme-api
   nvm use
-  docker compose up -d postgres
-  npm run db:migrate
-  npm run start:dev
+  Start Docker with Compose v2 for PostgreSQL.
+  npm run dev                     # http://127.0.0.1:4000/docs
 ```
+
+With v0.2.0 starters, run `npm run dev` for web, API or full stack. Start Docker with Compose v2 first for the API and full stack. Open the printed URL. For mobile, choose `npm run ios` (macOS, Xcode and CocoaPods) or `npm run android` (JDK 17 and Android SDK 37).
+
+With sign-in selected, standalone web and mobile default to a local demo (`demo@example.com` / `demo-password`). Select another API or pass `localApiUrl` to use your own. In a full stack, register an account and use it in both clients.
 
 ## Feature profiles and modules
 
@@ -163,7 +166,7 @@ that owns the code, and a feature profile. You can review technical values under
 settings. Use `--plain` for numbered menus and unstyled output, or `--verbose` for
 source and setup diagnostics. The final summary lists the exact startup commands.
 
-When it finishes, the project has a local environment file with generated development secrets (ignored by Git) and the terminal prints the commands to start it, for example `cd acme-api && nvm use && docker compose up -d postgres && npm run db:migrate && npm run start:dev`.
+Setup creates Git-ignored local settings. The API and web app generate secrets as needed. Mobile settings are public and must never contain secrets. The terminal prints the startup commands, for example `cd acme-api && nvm use && npm run dev`.
 
 ## Usage
 

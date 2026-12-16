@@ -1,6 +1,6 @@
 {
   "name": "create-tamson-app",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Creates a project from a versioned Tamson starter (React Native, Next.js, NestJS or the full stack) and initializes it with the starter's own initializer.",
   "license": "MIT",
   "author": "Niyazi Ufuk Tamson",

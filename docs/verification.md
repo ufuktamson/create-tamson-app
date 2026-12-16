@@ -1,5 +1,16 @@
 # Verification
 
+## Developer experience candidate (2026-12-15)
+
+Local `npm run validate` passed 82 tests. Installed the 17-file `npm pack` tarball into a fresh directory. Its binary reported 0.2.0. With local candidate refs and CI configs, generated Full NestJS and Next.js projects and Recommended React Native and full-stack projects. React Native keeps every module for Recommended, so the generated summary calls it Full.
+
+- NestJS started PostgreSQL and Redis, migrated and served Swagger and readiness. A custom database override stopped unattended migrations.
+- Chrome signed in to Next.js with the demo credentials on port 3001 while 3000 was occupied. Home, uploads, feedback, settings and account routes responded. An explicit API override suppressed demo startup.
+- Metro started with the mobile demo on an isolated port. Native builds and on-device interaction were not tested.
+- Full-stack startup passed with the final coordinator. See the full-stack verification record for the exact revisions.
+
+The public repositories still offered only v0.1.0 starter tags. The resolver selected v0.2.0 when added to each observed tag list in memory. Recheck default public generation after tagging.
+
 ## Phase 7 packaging (2026-12-11)
 
 - Node.js 26.15.0 and npm 11.21.3. `npm run build` passed. The targeted source and tag-selection suite passed 22 tests.

@@ -18,28 +18,29 @@ export const STARTERS: readonly StarterDefinition[] = [
     id: 'react-native',
     repository: 'react-native-starter',
     title: 'Mobile app (React Native)',
-    summary: 'An iOS and Android app built with Expo and React Native.',
+    summary:
+      'An Expo app for iOS and Android. Try a note form and optionally add sign-in.',
   },
   {
     id: 'nextjs',
     repository: 'nextjs-starter',
     title: 'Web app (Next.js)',
     summary:
-      'A website or web app with the Next.js App Router, ready to self-host.',
+      'A self-hosted Next.js app with forms, themes and optional sign-in.',
   },
   {
     id: 'nestjs',
     repository: 'nestjs-starter',
     title: 'API (NestJS)',
     summary:
-      'A REST API on PostgreSQL that the web and mobile apps can sign in to.',
+      'A REST API with interactive docs. Docker runs PostgreSQL locally.',
   },
   {
     id: 'fullstack',
     repository: 'fullstack-starter',
     title: 'Full stack (API, web app and mobile app)',
     summary:
-      'All three in one repository, sharing sign-in, with ports, secrets and API addresses set up.',
+      'Run the API and web app together with Docker for local services. Add shared sign-in if needed.',
   },
 ];
 
